@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Project Evergrow HD - Smooth 3D World Tycoon</title>
-    
+    <title>Project Evergrow HD - Endless 3D World Tycoon</title>
+
     <!-- Android & Mobile PWA Installation Meta Tags -->
     <meta name="theme-color" content="#0f172a">
     <meta name="mobile-web-app-capable" content="yes">
@@ -13,10 +13,10 @@
     <meta name="application-name" content="Evergrow HD">
     <meta name="description" content="Endless, evolving 3D isometric world-building and management tycoon.">
 
-    <!-- Standard HTTPS Web App Manifest & App Icon for Android WebAPK Installation -->
-    <link rel="manifest" href="./manifest.json">
-    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
-    <link rel="apple-touch-icon" href="./icon-512.png">
+    <!-- Inline Web App Manifest & Vector App Icon (No extra files needed!) -->
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Project Evergrow HD","short_name":"Evergrow HD","description":"Endless 3D Isometric World-Building Tycoon","start_url":".","display":"standalone","orientation":"any","background_color":"#0b1120","theme_color":"#0f172a","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%27112%27 fill=%27%230f172a%27/%3E%3Cpolygon points=%27256,210 426,304 256,398 86,304%27 fill=%27%2334d399%27/%3E%3Cpolygon points=%2786,304 256,398 256,442 86,348%27 fill=%27%23059669%27/%3E%3Cpolygon points=%27426,304 256,398 256,442 426,348%27 fill=%27%23047857%27/%3E%3Crect x=%27206%27 y=%27125%27 width=%27100%27 height=%27175%27 rx=%2712%27 fill=%27%23f8fafc%27/%3E%3Crect x=%27226%27 y=%27150%27 width=%2760%27 height=%2722%27 rx=%274%27 fill=%27%2338bdf8%27/%3E%3Crect x=%27226%27 y=%27190%27 width=%2760%27 height=%2722%27 rx=%274%27 fill=%27%2338bdf8%27/%3E%3Crect x=%27226%27 y=%27230%27 width=%2760%27 height=%2722%27 rx=%274%27 fill=%27%2338bdf8%27/%3E%3C/svg%3E","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}]}'>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpolygon points='256,210 426,304 256,398 86,304' fill='%2334d399'/%3E%3Crect x='206' y='125' width='100' height='175' rx='12' fill='%23f8fafc'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpolygon points='256,210 426,304 256,398 86,304' fill='%2334d399'/%3E%3Crect x='206' y='125' width='100' height='175' rx='12' fill='%23f8fafc'/%3E%3C/svg%3E">
 
     <!-- Tailwind CSS for responsive UI -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -76,6 +76,7 @@
             border-color: #7dd3fc;
             box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
         }
+        /* Hide scrollbars in horizontal building dock */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -83,6 +84,7 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        /* Floating notifications animation */
         @keyframes slideUpFade {
             0% { opacity: 0; transform: translateY(15px); }
             15% { opacity: 1; transform: translateY(0); }
@@ -111,7 +113,7 @@
                 <div>
                     <div class="flex items-center gap-1.5">
                         <h1 class="font-display font-bold text-base sm:text-lg leading-none tracking-wide text-white">EVERGROW</h1>
-                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">HD APP</span>
+                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">HD SINGLE</span>
                     </div>
                     <div class="flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium mt-0.5">
                         <span id="era-label">Founding Settlement</span>
@@ -129,7 +131,7 @@
                         <i class="fa-solid fa-coins text-xs"></i>
                     </div>
                     <div>
-                        <div id="res-money" class="font-display font-bold text-sm sm:text-base text-amber-300 leading-none">$2,200</div>
+                        <div id="res-money" class="font-display font-bold text-sm sm:text-base text-amber-300 leading-none">$2,500</div>
                         <div id="res-income" class="text-[10px] text-emerald-400 font-medium leading-tight">+$0/s</div>
                     </div>
                 </div>
@@ -151,7 +153,7 @@
                         <i class="fa-solid fa-wheat-awn text-xs"></i>
                     </div>
                     <div>
-                        <div id="res-raw" class="font-display font-bold text-sm sm:text-base text-lime-200 leading-none">25</div>
+                        <div id="res-raw" class="font-display font-bold text-sm sm:text-base text-lime-200 leading-none">20</div>
                         <div class="text-[10px] text-slate-400 leading-tight">Raw Mats</div>
                     </div>
                 </div>
@@ -162,13 +164,13 @@
                         <i class="fa-solid fa-boxes-stacked text-xs"></i>
                     </div>
                     <div>
-                        <div id="res-goods" class="font-display font-bold text-sm sm:text-base text-purple-200 leading-none">5</div>
+                        <div id="res-goods" class="font-display font-bold text-sm sm:text-base text-purple-200 leading-none">0</div>
                         <div class="text-[10px] text-slate-400 leading-tight">Goods</div>
                     </div>
                 </div>
 
-                <!-- Power Grid -->
-                <div class="flex items-center gap-2 shrink-0" title="Power Grid Balance">
+                <!-- Power & Water Grid -->
+                <div class="flex items-center gap-2 shrink-0" title="Power & Water Grid Balance">
                     <div class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
                         <i class="fa-solid fa-bolt text-xs"></i>
                     </div>
@@ -184,13 +186,13 @@
                         <i class="fa-solid fa-flask text-xs"></i>
                     </div>
                     <div>
-                        <div id="res-science" class="font-display font-bold text-sm sm:text-base text-indigo-200 leading-none">10</div>
+                        <div id="res-science" class="font-display font-bold text-sm sm:text-base text-indigo-200 leading-none">0</div>
                         <div class="text-[10px] text-slate-400 leading-tight">Science</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Utility Action Buttons -->
+            <!-- Utility Action Buttons (Install, Research, Expansion, Speed, Save) -->
             <div class="flex items-center gap-1.5 pointer-events-auto">
                 <button id="btn-install-app" onclick="PWAInstaller.promptInstall()" class="glass-btn rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1.5 text-emerald-300 border-emerald-400/50 bg-emerald-950/60" title="Install Android App">
                     <i class="fa-brands fa-android"></i>
@@ -215,34 +217,35 @@
             </div>
         </div>
 
-        <!-- Active Contract & Weather Bar -->
+        <!-- Active Contract / Milestone Objective Banner -->
         <div class="max-w-7xl mx-auto w-full flex justify-between items-start pointer-events-none">
             <div id="contract-pill" class="glass-panel rounded-xl px-3 py-1.5 pointer-events-auto flex items-center gap-3 text-xs border-l-4 border-l-amber-400">
                 <div>
                     <div class="text-[10px] uppercase tracking-wider text-amber-400 font-bold">Active Contract</div>
-                    <div id="contract-desc" class="text-slate-200 font-medium">Build 3 Roads to start your network</div>
+                    <div id="contract-desc" class="text-slate-200 font-medium">Build 2 Roads & 1 Homestead</div>
                 </div>
                 <div class="text-right">
                     <div id="contract-progress" class="font-display font-bold text-sm text-white">0 / 3</div>
-                    <div id="contract-reward" class="text-[10px] text-emerald-400">+$400</div>
+                    <div id="contract-reward" class="text-[10px] text-emerald-400">+$600</div>
                 </div>
             </div>
 
+            <!-- Weather & Camera Quick Controls -->
             <div class="glass-panel rounded-xl px-2.5 py-1.5 pointer-events-auto flex items-center gap-2 text-xs">
                 <span id="weather-icon" class="text-amber-300"><i class="fa-solid fa-sun"></i></span>
                 <span id="weather-label" class="hidden sm:inline text-slate-300">Clear</span>
                 <div class="h-3 w-[1px] bg-slate-700"></div>
-                <button onclick="CameraRig.rotateStep(-1)" class="p-1 hover:text-cyan-400 transition" title="Rotate Camera Left"><i class="fa-solid fa-rotate-left"></i></button>
-                <button onclick="CameraRig.rotateStep(1)" class="p-1 hover:text-cyan-400 transition" title="Rotate Camera Right"><i class="fa-solid fa-rotate-right"></i></button>
-                <button onclick="CameraRig.reset()" class="p-1 hover:text-cyan-400 transition" title="Center Camera"><i class="fa-solid fa-crosshairs"></i></button>
+                <button onclick="CameraRig.rotateStep(-1)" class="p-1 hover:text-cyan-400" title="Rotate Camera Left"><i class="fa-solid fa-rotate-left"></i></button>
+                <button onclick="CameraRig.rotateStep(1)" class="p-1 hover:text-cyan-400" title="Rotate Camera Right"><i class="fa-solid fa-rotate-right"></i></button>
+                <button onclick="CameraRig.reset()" class="p-1 hover:text-cyan-400" title="Center Camera"><i class="fa-solid fa-crosshairs"></i></button>
             </div>
         </div>
     </header>
 
-    <!-- TOAST NOTIFICATIONS -->
+    <!-- TOAST NOTIFICATIONS CONTAINER -->
     <div id="toast-container" class="fixed top-28 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5 pointer-events-none w-full max-w-md px-4"></div>
 
-    <!-- SELECTED BUILDING INSPECTOR PANEL -->
+    <!-- SELECTED BUILDING INSPECTOR PANEL (Contextual Bottom-Right / Floating) -->
     <div id="inspector-panel" class="hidden fixed bottom-28 sm:bottom-32 right-3 left-3 sm:left-auto sm:w-80 glass-panel rounded-2xl p-4 z-20 transition-all">
         <div class="flex justify-between items-start mb-2">
             <div>
@@ -259,7 +262,9 @@
         </div>
         <p id="insp-desc" class="text-xs text-slate-400 mb-3 leading-relaxed">Houses citizens who supply workforce to farms, factories, and shops.</p>
         
-        <div id="insp-stats" class="bg-slate-900/70 rounded-xl p-2.5 mb-3 text-xs space-y-1 border border-slate-800"></div>
+        <div id="insp-stats" class="bg-slate-900/70 rounded-xl p-2.5 mb-3 text-xs space-y-1 border border-slate-800">
+            <!-- Populated dynamically -->
+        </div>
 
         <div class="grid grid-cols-2 gap-2">
             <button id="btn-upgrade" onclick="Game.upgradeSelected()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold py-2 px-3 rounded-xl text-xs flex flex-col items-center justify-center shadow-lg transition">
@@ -273,10 +278,11 @@
         </div>
     </div>
 
-    <!-- BOTTOM DOCK -->
+    <!-- BOTTOM DOCK: Build Categories & Building Selection -->
     <footer class="fixed bottom-0 left-0 right-0 z-20 p-2 sm:p-3 pointer-events-none">
         <div class="max-w-5xl mx-auto flex flex-col gap-2 pointer-events-auto">
             
+            <!-- Rotation & Placement Hint Bar when building tool active -->
             <div id="build-helper-bar" class="hidden self-center glass-panel rounded-full px-4 py-1.5 flex items-center gap-4 text-xs">
                 <span class="text-cyan-300 font-medium"><i class="fa-solid fa-hammer mr-1.5"></i>Tap grid to place <strong id="selected-build-name">Road</strong></span>
                 <button onclick="Game.rotatePlacement()" class="bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-full text-amber-300 font-semibold flex items-center gap-1">
@@ -287,7 +293,9 @@
                 </button>
             </div>
 
+            <!-- Main Dock Container -->
             <div class="glass-panel rounded-2xl p-2 flex flex-col gap-2">
+                <!-- Category Tabs -->
                 <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1 border-b border-slate-800/80">
                     <button onclick="UI.selectCategory('inspect')" id="tab-inspect" class="cat-tab glass-btn active rounded-xl px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 shrink-0">
                         <i class="fa-solid fa-hand-pointer"></i> Inspect
@@ -309,12 +317,15 @@
                     </button>
                 </div>
 
-                <div id="building-dock" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 min-h-[68px]"></div>
+                <!-- Building Cards Carousel -->
+                <div id="building-dock" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 min-h-[68px]">
+                    <!-- Populated dynamically via JS -->
+                </div>
             </div>
         </div>
     </footer>
 
-    <!-- RESEARCH MODAL -->
+    <!-- MODAL 1: TECHNOLOGY RESEARCH TREE -->
     <div id="research-modal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-slate-800 flex justify-between items-center">
@@ -331,11 +342,13 @@
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div id="research-list" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <div id="research-list" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Populated dynamically -->
+            </div>
         </div>
     </div>
 
-    <!-- TERRITORY EXPANSION MODAL -->
+    <!-- MODAL 2: TERRITORY EXPANSION -->
     <div id="territory-modal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="glass-panel rounded-3xl w-full max-w-xl max-h-[85vh] flex flex-col overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-slate-800 flex justify-between items-center">
@@ -375,33 +388,32 @@
         </div>
     </div>
 
-    <!-- ECONOMY LEDGER & SETTINGS MODAL -->
+    <!-- MODAL 3: ECONOMY LEDGER & SYSTEM SETTINGS -->
     <div id="stats-modal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="glass-panel rounded-3xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-slate-800 flex justify-between items-center">
-                <h2 class="font-display font-bold text-xl text-white"><i class="fa-solid fa-chart-pie mr-2 text-cyan-400"></i>World Ledger & App</h2>
+                <h2 class="font-display font-bold text-xl text-white"><i class="fa-solid fa-chart-pie mr-2 text-cyan-400"></i>World Ledger & Save</h2>
                 <button onclick="UI.toggleModal('stats-modal')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <div class="p-5 space-y-4 overflow-y-auto text-sm">
-                <div id="ledger-breakdown" class="bg-slate-900/80 rounded-2xl p-4 border border-slate-800 space-y-2 text-xs"></div>
+                <div id="ledger-breakdown" class="bg-slate-900/80 rounded-2xl p-4 border border-slate-800 space-y-2 text-xs">
+                    <!-- Populated dynamically -->
+                </div>
 
                 <!-- Android App Installation Card -->
-                <div class="bg-emerald-950/40 rounded-2xl p-4 border border-emerald-500/30 space-y-3">
+                <div class="bg-emerald-950/40 rounded-2xl p-4 border border-emerald-500/30 space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <div>
                             <div class="font-semibold text-emerald-300 flex items-center gap-1.5">
-                                <i class="fa-brands fa-android"></i> Install on Android
+                                <i class="fa-brands fa-android"></i> Android Fullscreen App
                             </div>
-                            <div id="pwa-status-text" class="text-xs text-slate-300 mt-0.5">Add to Home Screen for fullscreen app mode</div>
+                            <div id="pwa-status-text" class="text-xs text-slate-300 mt-0.5">Add to Home Screen for fullscreen play</div>
                         </div>
-                        <button id="btn-modal-install" onclick="PWAInstaller.promptInstall()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 shadow">
-                            Install App
+                        <button onclick="PWAInstaller.promptInstall()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 shadow">
+                            Install / Shortcut
                         </button>
-                    </div>
-                    <div class="text-[11px] text-slate-300 bg-slate-900/70 rounded-xl p-2.5 border border-slate-800 leading-relaxed">
-                        <strong>Manual Android Chrome Install:</strong> Tap the <strong>⋮</strong> menu at the top-right of Chrome &rarr; select <strong>Add to Home screen</strong> &rarr; tap <strong>Install</strong>.
                     </div>
                 </div>
 
@@ -427,33 +439,30 @@
         </div>
     </div>
 
-    <!-- ANDROID INSTALL HELP MODAL (FALLBACK WHEN AUTOMATIC PROMPT IS SUPPRESSED) -->
+    <!-- ANDROID INSTALL HELP MODAL -->
     <div id="install-guide-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="glass-panel rounded-3xl w-full max-w-md p-6 border border-emerald-500/40 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="glass-panel rounded-3xl w-full max-w-md p-6 border border-emerald-500/40 space-y-4">
             <div class="flex items-center gap-3">
                 <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl shrink-0">
                     <i class="fa-brands fa-android"></i>
                 </div>
                 <div>
-                    <h2 class="font-display font-bold text-xl text-white">Install Evergrow HD on Android</h2>
-                    <p class="text-xs text-slate-400">Android requires real HTTPS manifest & PNG icon files on GitHub:</p>
+                    <h2 class="font-display font-bold text-xl text-white">Add Evergrow HD to Home Screen</h2>
+                    <p class="text-xs text-slate-400">Single-file fullscreen launch on Android & iPad:</p>
                 </div>
             </div>
-            <ol class="text-xs text-slate-200 space-y-2 bg-slate-900/90 p-4 rounded-2xl border border-slate-800 list-decimal list-inside">
-                <li>Tap <strong>Download 3 PWA Files</strong> below to save <code class="text-emerald-300">manifest.json</code>, <code class="text-emerald-300">sw.js</code>, and <code class="text-emerald-300">icon-512.png</code>.</li>
-                <li>Upload those 3 files alongside your updated <code class="text-cyan-300">index.html</code> in your <strong>Project_Everglow</strong> GitHub repo.</li>
-                <li>Reload your live site in Chrome, tap <strong>⋮ &rarr; Add to Home screen &rarr; Install</strong>!</li>
+            <ol class="text-xs text-slate-200 space-y-2.5 bg-slate-900/90 p-4 rounded-2xl border border-slate-800 list-decimal list-inside">
+                <li>Tap the <strong>⋮</strong> (or Share) button in your browser's top bar.</li>
+                <li>Tap <strong>Add to Home screen</strong> (if Chrome asks between <em>Install</em> and <em>Create shortcut</em>, tap <strong>Create shortcut</strong>).</li>
+                <li>Launch <strong>Evergrow HD</strong> from your home screen—it opens cleanly without extra files!</li>
             </ol>
-            <button onclick="PWAInstaller.downloadPWABundle()" class="w-full bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-emerald-300 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2">
-                <i class="fa-solid fa-download"></i> Download 3 PWA Files (manifest.json, sw.js, icon-512.png)
-            </button>
             <button onclick="UI.toggleModal('install-guide-modal')" class="w-full bg-gradient-to-r from-emerald-500 to-cyan-600 text-slate-950 font-bold py-3 rounded-xl text-sm shadow-lg">
                 Got It
             </button>
         </div>
     </div>
 
-    <!-- OFFLINE EARNINGS MODAL -->
+    <!-- OFFLINE EARNINGS WELCOME BACK MODAL -->
     <div id="offline-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
         <div class="glass-panel rounded-3xl w-full max-w-md p-6 text-center border border-emerald-500/40">
             <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl mx-auto mb-3">
@@ -480,41 +489,30 @@
     <script>
         /**
          * ============================================================================
-         * ANDROID PWA INSTALLER CONTROLLER
-         * Registers standard HTTPS Service Worker (./sw.js) and generates real
-         * manifest.json, sw.js, and 512x512 PNG app icon files for GitHub Pages
-         * so Google's Android WebAPK server can package a native Android app.
+         * SINGLE-FILE PWA & ANDROID INSTALLER CONTROLLER
          * ============================================================================
          */
         const PWAInstaller = {
             deferredPrompt: null,
 
             init() {
-                if ('serviceWorker' in navigator) {
-                    navigator.serviceWorker.register('./sw.js').catch(() => {});
-                }
-
                 window.addEventListener('beforeinstallprompt', (e) => {
                     e.preventDefault();
                     this.deferredPrompt = e;
                     const statusTxt = document.getElementById('pwa-status-text');
-                    if (statusTxt) statusTxt.textContent = 'Ready for 1-tap Android installation!';
+                    if (statusTxt) statusTxt.textContent = 'Ready for 1-tap installation!';
                 });
 
                 window.addEventListener('appinstalled', () => {
                     this.deferredPrompt = null;
                     const topBtn = document.getElementById('btn-install-app');
                     if (topBtn) topBtn.classList.add('hidden');
-                    const statusTxt = document.getElementById('pwa-status-text');
-                    if (statusTxt) statusTxt.textContent = 'Installed on your Android device!';
-                    UI.toast('Project Evergrow HD installed to Home Screen!', 'emerald');
+                    UI.toast('Project Evergrow HD added to Home Screen!', 'emerald');
                 });
 
                 if (window.matchMedia('(display-mode: standalone)').matches) {
                     const topBtn = document.getElementById('btn-install-app');
                     if (topBtn) topBtn.classList.add('hidden');
-                    const statusTxt = document.getElementById('pwa-status-text');
-                    if (statusTxt) statusTxt.textContent = 'Running in Standalone Android App Mode';
                 }
             },
 
@@ -522,132 +520,30 @@
                 if (this.deferredPrompt) {
                     this.deferredPrompt.prompt();
                     const { outcome } = await this.deferredPrompt.userChoice;
-                    if (outcome === 'accepted') {
-                        this.deferredPrompt = null;
-                    }
+                    if (outcome === 'accepted') this.deferredPrompt = null;
                 } else {
                     UI.toggleModal('install-guide-modal');
                 }
-            },
-
-            downloadPWABundle() {
-                const triggerDownload = (blob, filename) => {
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = filename;
-                    document.body.appendChild(a);
-                    a.click();
-                    a.remove();
-                    setTimeout(() => URL.revokeObjectURL(url), 1500);
-                };
-
-                // 1. manifest.json
-                const manifest = {
-                    name: 'Project Evergrow HD',
-                    short_name: 'Evergrow HD',
-                    description: 'Endless 3D Isometric World-Building Tycoon',
-                    start_url: './',
-                    scope: './',
-                    display: 'standalone',
-                    orientation: 'any',
-                    background_color: '#0b1120',
-                    theme_color: '#0f172a',
-                    icons: [
-                        { src: './icon-512.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-                        { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-                    ]
-                };
-                triggerDownload(new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' }), 'manifest.json');
-
-                // 2. sw.js (Offline & Installability Service Worker)
-                const swCode = `const CACHE_NAME = 'evergrow-hd-v1';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-512.png'];
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
-});
-self.addEventListener('activate', (e) => {
-  e.waitUntil(self.clients.claim());
-});
-self.addEventListener('fetch', (e) => {
-  e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request)));
-});`;
-                setTimeout(() => {
-                    triggerDownload(new Blob([swCode], { type: 'application/javascript' }), 'sw.js');
-                }, 300);
-
-                // 3. icon-512.png (Crisp 512x512 Isometric Island App Icon)
-                setTimeout(() => {
-                    const c = document.createElement('canvas');
-                    c.width = 512;
-                    c.height = 512;
-                    const ctx = c.getContext('2d');
-                    ctx.fillStyle = '#0f172a';
-                    ctx.fillRect(0, 0, 512, 512);
-
-                    // Isometric island diamond
-                    ctx.fillStyle = '#34d399';
-                    ctx.beginPath();
-                    ctx.moveTo(256, 200);
-                    ctx.lineTo(436, 300);
-                    ctx.lineTo(256, 400);
-                    ctx.lineTo(76, 300);
-                    ctx.closePath();
-                    ctx.fill();
-
-                    // Left earth cliff
-                    ctx.fillStyle = '#059669';
-                    ctx.beginPath();
-                    ctx.moveTo(76, 300);
-                    ctx.lineTo(256, 400);
-                    ctx.lineTo(256, 450);
-                    ctx.lineTo(76, 350);
-                    ctx.closePath();
-                    ctx.fill();
-
-                    // Right earth cliff
-                    ctx.fillStyle = '#047857';
-                    ctx.beginPath();
-                    ctx.moveTo(436, 300);
-                    ctx.lineTo(256, 400);
-                    ctx.lineTo(256, 450);
-                    ctx.lineTo(436, 350);
-                    ctx.closePath();
-                    ctx.fill();
-
-                    // Tower
-                    ctx.fillStyle = '#f8fafc';
-                    ctx.fillRect(206, 120, 100, 180);
-                    ctx.fillStyle = '#38bdf8';
-                    ctx.fillRect(226, 145, 60, 24);
-                    ctx.fillRect(226, 188, 60, 24);
-                    ctx.fillRect(226, 231, 60, 24);
-
-                    c.toBlob((blob) => {
-                        if (blob) triggerDownload(blob, 'icon-512.png');
-                    }, 'image/png');
-                }, 600);
-
-                UI.toast('Downloading manifest.json, sw.js & icon-512.png!', 'emerald');
             }
         };
 
         /**
          * ============================================================================
-         * PROJECT EVERGROW HD - SMOOTH ANTI-ALIASED 3D ENGINE
+         * PROJECT EVERGROW HD - MODULAR SIMULATION & 3D ISOMETRIC ENGINE
          * ============================================================================
          */
 
+        // --- 1. DATA DEFINITIONS (DATA-DRIVEN CONTENT) ---
         const BUILDINGS = {
             road: {
                 id: 'road', name: 'Paved Road', category: 'infra', cost: 25, upkeep: 1,
                 icon: 'fa-road', color: '#475569', unlockTech: null,
-                desc: 'Smooth asphalt avenue with curbs and lane markings for citizens and vehicles.'
+                desc: 'Connects zones, enables vehicle logistics, and allows citizens to commute.'
             },
             wind_turbine: {
                 id: 'wind_turbine', name: 'Wind Turbine', category: 'infra', cost: 200, upkeep: 8,
                 powerGen: 25, icon: 'fa-fan', color: '#38bdf8', unlockTech: null,
-                desc: 'Aerodynamic wind generator (+25 MW) powering homes, factories, and labs.'
+                desc: 'Generates clean electricity (+25 MW) to power homes, factories, and labs.'
             },
             solar_plant: {
                 id: 'solar_plant', name: 'Solar Array', category: 'infra', cost: 850, upkeep: 20,
@@ -657,17 +553,17 @@ self.addEventListener('fetch', (e) => {
             homestead: {
                 id: 'homestead', name: 'Homestead', category: 'res', cost: 150, upkeep: 5,
                 popCap: 12, powerReq: 4, taxBase: 14, icon: 'fa-house', color: '#f59e0b', unlockTech: null,
-                desc: 'Modern residential housing. Evolves into multi-story townhouses and villas.'
+                desc: 'Cozy residential housing. Upgrades into multi-story townhouses and apartments.'
             },
             apartment: {
                 id: 'apartment', name: 'Metro Tower', category: 'res', cost: 750, upkeep: 22,
                 popCap: 55, powerReq: 18, taxBase: 65, icon: 'fa-building', color: '#d97706', unlockTech: 'urban_planning',
-                desc: 'High-density glass & concrete residential tower housing a skilled workforce.'
+                desc: 'High-density residential tower housing a large skilled workforce.'
             },
             farm: {
                 id: 'farm', name: 'Agri-Farm', category: 'ind', cost: 220, upkeep: 10,
                 workersReq: 4, powerReq: 3, rawGen: 4.5, icon: 'fa-wheat-awn', color: '#84cc16', unlockTech: null,
-                desc: 'Cultivates lush crops and timber, producing Raw Materials for factories.'
+                desc: 'Cultivates crops and timber, producing Raw Materials for factories.'
             },
             factory: {
                 id: 'factory', name: 'Workshop Factory', category: 'ind', cost: 450, upkeep: 24,
@@ -753,7 +649,7 @@ self.addEventListener('fetch', (e) => {
             }
         };
 
-        // --- PROCEDURAL SMOOTH TEXTURE GENERATOR ---
+        // --- 3. THREE.JS SCENE & PROCEDURAL HD 3D ART ENGINE ---
         function createProceduralTexture(type, maxAniso) {
             const canvas = document.createElement('canvas');
             canvas.width = 512;
@@ -765,11 +661,8 @@ self.addEventListener('fetch', (e) => {
                 const highlight = type === 'grass1' ? '#4eb062' : '#439c56';
                 ctx.fillStyle = base;
                 ctx.fillRect(0, 0, 512, 512);
-
                 for (let i = 0; i < 180; i++) {
-                    const x = Math.random() * 512;
-                    const y = Math.random() * 512;
-                    const r = 18 + Math.random() * 35;
+                    const x = Math.random() * 512, y = Math.random() * 512, r = 18 + Math.random() * 35;
                     const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
                     grad.addColorStop(0, highlight);
                     grad.addColorStop(1, 'rgba(67, 154, 85, 0)');
@@ -785,27 +678,19 @@ self.addEventListener('fetch', (e) => {
                 grad.addColorStop(1, '#38bdf8');
                 ctx.fillStyle = grad;
                 ctx.fillRect(0, 0, 512, 512);
-
                 ctx.strokeStyle = 'rgba(255,255,255,0.16)';
                 ctx.lineWidth = 4;
                 for (let y = 32; y < 512; y += 64) {
                     ctx.beginPath();
                     for (let x = 0; x <= 512; x += 32) {
                         const wy = y + Math.sin((x / 512) * Math.PI * 4) * 8;
-                        if (x === 0) ctx.moveTo(x, wy);
-                        else ctx.lineTo(x, wy);
+                        if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
                     }
                     ctx.stroke();
                 }
             } else if (type === 'road') {
                 ctx.fillStyle = '#334155';
                 ctx.fillRect(0, 0, 512, 512);
-                for (let i = 0; i < 600; i++) {
-                    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)';
-                    ctx.beginPath();
-                    ctx.arc(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 3, 0, Math.PI * 2);
-                    ctx.fill();
-                }
                 ctx.fillStyle = 'rgba(248, 250, 252, 0.28)';
                 ctx.fillRect(24, 0, 12, 512);
                 ctx.fillRect(476, 0, 12, 512);
@@ -825,7 +710,6 @@ self.addEventListener('fetch', (e) => {
             return tex;
         }
 
-        // --- SMOOTH ROUNDED GEOMETRY HELPER ---
         function createSmoothBoxGeometry(w, h, d, radius = 0.08, smoothness = 3) {
             const shape = new THREE.Shape();
             const eps = 0.00001;
@@ -850,7 +734,6 @@ self.addEventListener('fetch', (e) => {
             return geometry;
         }
 
-        // --- THREE.JS SCENE & ANTI-ALIASED RENDERER ---
         let scene, camera, renderer, sunLight, hemiLight, ambientLight;
         let terrainGroup, buildingGroup, livingGroup, previewGroup, weatherSystem;
         let raycaster = new THREE.Raycaster();
@@ -870,11 +753,7 @@ self.addEventListener('fetch', (e) => {
 
             camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.5, 250);
             
-            renderer = new THREE.WebGLRenderer({
-                antialias: true,
-                powerPreference: 'high-performance',
-                stencil: false
-            });
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: false });
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
             renderer.shadowMap.enabled = true;
@@ -885,18 +764,10 @@ self.addEventListener('fetch', (e) => {
             container.appendChild(renderer.domElement);
 
             const maxAniso = renderer.capabilities.getMaxAnisotropy();
-
             Mats = {
                 grass1: new THREE.MeshStandardMaterial({ map: createProceduralTexture('grass1', maxAniso), roughness: 0.78, metalness: 0.02 }),
                 grass2: new THREE.MeshStandardMaterial({ map: createProceduralTexture('grass2', maxAniso), roughness: 0.78, metalness: 0.02 }),
-                water: new THREE.MeshPhysicalMaterial({
-                    map: createProceduralTexture('water', maxAniso),
-                    color: 0x38bdf8,
-                    roughness: 0.12,
-                    metalness: 0.1,
-                    clearcoat: 0.85,
-                    clearcoatRoughness: 0.1
-                }),
+                water: new THREE.MeshPhysicalMaterial({ map: createProceduralTexture('water', maxAniso), color: 0x38bdf8, roughness: 0.12, metalness: 0.1, clearcoat: 0.85, clearcoatRoughness: 0.1 }),
                 sand: new THREE.MeshStandardMaterial({ color: 0xe6d29c, roughness: 0.85 }),
                 road: new THREE.MeshStandardMaterial({ map: createProceduralTexture('road', maxAniso), roughness: 0.65 }),
                 roadLine: new THREE.MeshBasicMaterial({ color: 0xfde047 }),
@@ -908,14 +779,7 @@ self.addEventListener('fetch', (e) => {
                 roofRed: new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.52 }),
                 roofBlue: new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.5 }),
                 metal: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.28, metalness: 0.65 }),
-                glass: new THREE.MeshPhysicalMaterial({
-                    color: 0x38bdf8,
-                    roughness: 0.08,
-                    metalness: 0.2,
-                    clearcoat: 1.0,
-                    emissive: 0x0284c7,
-                    emissiveIntensity: 0.28
-                }),
+                glass: new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, roughness: 0.08, metalness: 0.2, clearcoat: 1.0, emissive: 0x0284c7, emissiveIntensity: 0.28 }),
                 previewValid: new THREE.MeshStandardMaterial({ color: 0x10b981, transparent: true, opacity: 0.6, roughness: 0.3 }),
                 previewInvalid: new THREE.MeshStandardMaterial({ color: 0xef4444, transparent: true, opacity: 0.6, roughness: 0.3 })
             };
@@ -966,6 +830,7 @@ self.addEventListener('fetch', (e) => {
             renderer.setSize(window.innerWidth, window.innerHeight);
         }
 
+        // Procedural Terrain Generation
         function generateTerrainTile(x, z) {
             const key = `${x},${z}`;
             if (State.tiles[key]) return State.tiles[key];
@@ -1248,13 +1113,16 @@ self.addEventListener('fetch', (e) => {
             return g;
         }
 
-        // --- LIVING WORLD AGENTS ---
+        // --- 4. LIVING WORLD SIMULATION (CITIZENS, DELIVERY VEHICLES, FX) ---
         const agents = [];
 
         function syncLivingWorld() {
+            // Adjust agent count dynamically based on population & road network
             const roadTiles = [];
             for (const k in State.tiles) {
-                if (State.tiles[k].building && State.tiles[k].building.type === 'road') roadTiles.push(State.tiles[k]);
+                if (State.tiles[k].building && State.tiles[k].building.type === 'road') {
+                    roadTiles.push(State.tiles[k]);
+                }
             }
 
             const desiredVehicles = Math.min(18, Math.floor(roadTiles.length / 2));
@@ -1270,7 +1138,7 @@ self.addEventListener('fetch', (e) => {
                 const isVehicle = agents.filter(a => a.kind === 'vehicle').length < desiredVehicles;
                 const startTile = roadTiles[Math.floor(Math.random() * roadTiles.length)];
                 const mesh = isVehicle ? createVehicleMesh() : createCitizenMesh();
-                mesh.position.set(startTile.x * TILE_SIZE, 0.25, startTile.z * TILE_SIZE);
+                mesh.position.set(startTile.x * TILE_SIZE, 0.24, startTile.z * TILE_SIZE);
                 livingGroup.add(mesh);
 
                 agents.push({
@@ -1325,10 +1193,12 @@ self.addEventListener('fetch', (e) => {
                 waterMeshes[i].position.y = waterY;
             }
 
+            // Rotate wind turbines
             for (let i = 0; i < animatedRotors.length; i++) {
                 animatedRotors[i].rotation.z -= dt * 2.2 * mult;
             }
 
+            // Move vehicles and citizens along connected road tiles
             const dirs = [[1,0], [-1,0], [0,1], [0,-1]];
             for (let i = 0; i < agents.length; i++) {
                 const a = agents[i];
@@ -1339,32 +1209,35 @@ self.addEventListener('fetch', (e) => {
                     a.gz = a.tz;
                     a.progress = 0;
 
+                    // Pick valid neighboring road tile
                     const validNeighbors = [];
                     for (const [dx, dz] of dirs) {
                         const nt = State.tiles[`${a.gx + dx},${a.gz + dz}`];
-                        if (nt && nt.building && nt.building.type === 'road') validNeighbors.push(nt);
+                        if (nt && nt.building && nt.building.type === 'road') {
+                            validNeighbors.push(nt);
+                        }
                     }
 
                     if (validNeighbors.length > 0) {
                         const next = validNeighbors[Math.floor(Math.random() * validNeighbors.length)];
                         a.tx = next.x;
                         a.tz = next.z;
-                        a.mesh.lookAt(a.tx * TILE_SIZE, 0.25, a.tz * TILE_SIZE);
+                        a.mesh.lookAt(a.tx * TILE_SIZE, 0.24, a.tz * TILE_SIZE);
                     }
                 }
 
                 const curX = (a.gx + (a.tx - a.gx) * a.progress) * TILE_SIZE;
                 const curZ = (a.gz + (a.tz - a.gz) * a.progress) * TILE_SIZE;
                 const laneOffset = a.kind === 'vehicle' ? 0.18 : 0.55;
-                a.mesh.position.set(curX + laneOffset * 0.4, 0.25, curZ + laneOffset * 0.4);
+                a.mesh.position.set(curX + laneOffset * 0.4, 0.24, curZ + laneOffset * 0.4);
             }
 
             updateWeatherParticles(dt * mult);
         }
 
-        // --- WEATHER & DAY/NIGHT ENGINE ---
+        // --- 5. DAY/NIGHT CYCLE & DYNAMIC WEATHER SYSTEM ---
         function initWeatherParticles() {
-            const count = 450;
+            const count = 400;
             const geo = new THREE.BufferGeometry();
             const positions = new Float32Array(count * 3);
             for (let i = 0; i < count * 3; i += 3) {
@@ -1373,7 +1246,7 @@ self.addEventListener('fetch', (e) => {
                 positions[i + 2] = (Math.random() - 0.5) * 45;
             }
             geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-            const mat = new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.14, transparent: true, opacity: 0.65 });
+            const mat = new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.18, transparent: true, opacity: 0.7 });
             weatherSystem = new THREE.Points(geo, mat);
             weatherSystem.visible = false;
             scene.add(weatherSystem);
@@ -1395,12 +1268,14 @@ self.addEventListener('fetch', (e) => {
 
         function updateEnvironment(dt) {
             if (State.simSpeed === 0) return;
+            // Advance game clock (1 real second = ~12 in-game minutes at 1x)
             State.timeOfDay += dt * 0.2 * State.simSpeed;
             if (State.timeOfDay >= 24) {
                 State.timeOfDay -= 24;
                 State.day++;
             }
 
+            // Weather cycle transitions
             State.weatherTimer -= dt * State.simSpeed;
             if (State.weatherTimer <= 0) {
                 const states = ['clear', 'clear', 'golden', 'rain'];
@@ -1409,6 +1284,7 @@ self.addEventListener('fetch', (e) => {
                 UI.updateWeatherBadge();
             }
 
+            // Sun position & sky palette interpolation
             const angle = ((State.timeOfDay - 6) / 24) * Math.PI * 2;
             sunLight.position.set(Math.cos(angle) * 35, Math.sin(angle) * 38 + 8, 18);
 
@@ -1419,16 +1295,23 @@ self.addEventListener('fetch', (e) => {
 
             scene.background.copy(currentSky);
             scene.fog.color.copy(currentSky);
-            sunLight.intensity = 0.28 + dayFactor * 1.02;
-            hemiLight.intensity = 0.35 + dayFactor * 0.45;
+            sunLight.intensity = 0.25 + dayFactor * 1.05;
+            hemiLight.intensity = 0.3 + dayFactor * 0.45;
         }
 
-        // --- ECONOMY & PRODUCTION ENGINE ---
+        // --- 6. DEEP ECONOMY & PRODUCTION ENGINE ---
         function tickEconomy() {
             if (State.simSpeed === 0) return;
 
-            let popCap = 0, workersReq = 0, powerGen = 0, powerUsed = 0, upkeepTotal = 0, storageBonus = 0, warehouseEff = 0;
+            let popCap = 0;
+            let workersReq = 0;
+            let powerGen = 0;
+            let powerUsed = 0;
+            let upkeepTotal = 0;
+            let storageBonus = 0;
+            let warehouseEff = 0;
 
+            // Pass 1: Infrastructure, Housing, Power, Storage
             for (const k in State.tiles) {
                 const b = State.tiles[k].building;
                 if (!b) continue;
@@ -1451,6 +1334,7 @@ self.addEventListener('fetch', (e) => {
             State.powerUsed = powerUsed;
             State.storageCap = 150 + storageBonus;
 
+            // Workforce & Power Efficiency Factors
             const powerRatio = powerUsed === 0 ? 1 : Math.min(1, powerGen / powerUsed);
             const targetPop = Math.floor(popCap * (0.5 + 0.5 * powerRatio));
             if (State.pop < targetPop) State.pop = Math.min(targetPop, State.pop + Math.max(1, Math.ceil((targetPop - State.pop) * 0.25)));
@@ -1461,7 +1345,12 @@ self.addEventListener('fetch', (e) => {
             const globalMult = (1 + Math.min(0.6, warehouseEff)) * (State.hasTech('evergrow_arcology') ? 1.25 : 1.0);
             const autoMult = State.hasTech('automation_ai') ? 1.35 : 1.0;
 
-            let taxIncome = 0, tradeIncome = 0, rawDelta = 0, goodsDelta = 0, scienceDelta = 0;
+            // Pass 2: Production Chains (Farms -> Factories -> Shops & Labs)
+            let taxIncome = 0;
+            let tradeIncome = 0;
+            let rawDelta = 0;
+            let goodsDelta = 0;
+            let scienceDelta = 0;
 
             for (const k in State.tiles) {
                 const b = State.tiles[k].building;
@@ -1469,6 +1358,7 @@ self.addEventListener('fetch', (e) => {
                 const def = BUILDINGS[b.type];
                 const lvlMult = 1 + (b.level - 1) * 0.4;
 
+                // Residential tax
                 if (def.taxBase) {
                     const taxTech = State.hasTech('urban_planning') ? 1.15 : 1.0;
                     const eff = 0.5 + 0.5 * powerRatio;
@@ -1476,12 +1366,15 @@ self.addEventListener('fetch', (e) => {
                     taxIncome += def.taxBase * lvlMult * eff * taxTech * globalMult;
                 }
 
+                // Farms produce Raw Materials
                 if (def.rawGen) {
                     const eff = laborRatio * (0.4 + 0.6 * powerRatio);
                     b.efficiency = Math.round(eff * 100);
-                    rawDelta += def.rawGen * lvlMult * eff * autoMult * globalMult;
+                    const prod = def.rawGen * lvlMult * eff * autoMult * globalMult;
+                    rawDelta += prod;
                 }
 
+                // Factories consume Raw Materials -> produce Manufactured Goods
                 if (def.goodsGen) {
                     const eff = laborRatio * powerRatio;
                     const req = def.rawIn * lvlMult * eff;
@@ -1494,6 +1387,7 @@ self.addEventListener('fetch', (e) => {
                     }
                 }
 
+                // Shops consume Manufactured Goods -> generate Commercial Revenue
                 if (def.tradeIncome) {
                     const eff = laborRatio * powerRatio;
                     const req = def.goodsIn * lvlMult * eff;
@@ -1503,11 +1397,13 @@ self.addEventListener('fetch', (e) => {
                         tradeIncome += def.tradeIncome * lvlMult * eff * retailTech * globalMult;
                         b.efficiency = Math.round(eff * 100);
                     } else {
+                        // Partial baseline revenue even without goods
                         tradeIncome += def.tradeIncome * 0.2 * lvlMult * eff;
                         b.efficiency = Math.round(eff * 35);
                     }
                 }
 
+                // Research Labs
                 if (def.scienceGen) {
                     const eff = laborRatio * powerRatio;
                     b.efficiency = Math.round(eff * 100);
@@ -1524,6 +1420,7 @@ self.addEventListener('fetch', (e) => {
             State.netIncome = netPerSec;
             State.money = Math.max(0, State.money + netPerSec);
 
+            // Store breakdown for Ledger Modal
             State.lastLedger = {
                 taxIncome: taxIncome * speedMult,
                 tradeIncome: tradeIncome * speedMult,
@@ -1541,7 +1438,8 @@ self.addEventListener('fetch', (e) => {
         function checkContracts() {
             if (State.contractIndex >= CONTRACTS.length) return;
             const c = CONTRACTS[State.contractIndex];
-            if (c.check(State) >= c.target) {
+            const cur = c.check(State);
+            if (cur >= c.target) {
                 State.money += c.rewardMoney;
                 State.science += c.rewardScience;
                 UI.toast(`Contract Complete! +$${c.rewardMoney} & +${c.rewardScience} Science`, 'emerald');
@@ -1549,7 +1447,7 @@ self.addEventListener('fetch', (e) => {
             }
         }
 
-        // --- SILKY-SMOOTH DAMPED CAMERA RIG ---
+        // --- 7. CAMERA RIG & MOBILE TOUCH / MOUSE CONTROLS ---
         const CameraRig = {
             currentTarget: new THREE.Vector3(0, 0, 0),
             desiredTarget: new THREE.Vector3(0, 0, 0),
@@ -1587,9 +1485,9 @@ self.addEventListener('fetch', (e) => {
             }
         };
 
-        // --- PLAYER INTERACTION & PLACEMENT ---
+        // --- 8. PLAYER INTERACTION, PLACEMENT & UPGRADE CONTROLLER ---
         const Game = {
-            activeTool: null,
+            activeTool: null, // null (inspect), 'bulldoze', or buildingId
             placementRot: 0,
             selectedTileKey: null,
             hoverTile: null,
@@ -1606,7 +1504,7 @@ self.addEventListener('fetch', (e) => {
                 } else {
                     helperBar.classList.add('hidden');
                 }
-                UI.renderDock();
+                UI.highlightDockSelection(toolId);
             },
 
             rotatePlacement() {
@@ -1626,7 +1524,9 @@ self.addEventListener('fetch', (e) => {
 
                 const ghost = createBuildingMesh(this.activeTool, 1, this.placementRot);
                 ghost.traverse(child => {
-                    if (child.isMesh) child.material = canPlace ? Mats.previewValid : Mats.previewInvalid;
+                    if (child.isMesh) {
+                        child.material = canPlace ? Mats.previewValid : Mats.previewInvalid;
+                    }
                 });
                 ghost.position.set(gx * TILE_SIZE, 0.22, gz * TILE_SIZE);
                 previewGroup.add(ghost);
@@ -1637,6 +1537,7 @@ self.addEventListener('fetch', (e) => {
                 const tile = State.tiles[key];
                 if (!tile) return;
 
+                // Bulldoze Mode
                 if (this.activeTool === 'bulldoze') {
                     if (tile.building) {
                         const refund = Math.floor(BUILDINGS[tile.building.type].cost * 0.5);
@@ -1649,6 +1550,7 @@ self.addEventListener('fetch', (e) => {
                     return;
                 }
 
+                // Building Placement Mode
                 if (this.activeTool) {
                     const def = BUILDINGS[this.activeTool];
                     if (tile.terrain === 'water') {
@@ -1666,7 +1568,12 @@ self.addEventListener('fetch', (e) => {
 
                     State.money -= def.cost;
                     tile.hasTree = false;
-                    tile.building = { type: this.activeTool, level: 1, rot: this.placementRot, efficiency: 100 };
+                    tile.building = {
+                        type: this.activeTool,
+                        level: 1,
+                        rot: this.placementRot,
+                        efficiency: 100
+                    };
 
                     rebuildWorldMeshes();
                     this.updatePlacementPreview(gx, gz);
@@ -1675,6 +1582,7 @@ self.addEventListener('fetch', (e) => {
                     return;
                 }
 
+                // Inspect Mode
                 if (tile.building) {
                     this.selectedTileKey = key;
                     UI.showInspector(tile);
@@ -1771,7 +1679,7 @@ self.addEventListener('fetch', (e) => {
             }
         };
 
-        // --- INPUT LISTENERS ---
+        // --- 9. INPUT LISTENERS (POINTER & TOUCH GESTURES) ---
         function setupControls() {
             const dom = renderer.domElement;
 
@@ -1783,7 +1691,9 @@ self.addEventListener('fetch', (e) => {
                 const intersects = raycaster.intersectObjects(terrainGroup.children, false);
                 for (let i = 0; i < intersects.length; i++) {
                     const ud = intersects[i].object.userData;
-                    if (ud && typeof ud.gridX === 'number') return { x: ud.gridX, z: ud.gridZ };
+                    if (ud && typeof ud.gridX === 'number') {
+                        return { x: ud.gridX, z: ud.gridZ };
+                    }
                 }
                 return null;
             }
@@ -1807,6 +1717,7 @@ self.addEventListener('fetch', (e) => {
                 if (Math.hypot(dx, dy) > 6) CameraRig.dragMoved = true;
 
                 if (CameraRig.dragMoved) {
+                    // Pan camera along ground plane relative to azimuth
                     const panSpeed = 0.03 * (CameraRig.desiredDistance / 20);
                     const sin = Math.sin(CameraRig.desiredAzimuth);
                     const cos = Math.cos(CameraRig.desiredAzimuth);
@@ -1830,11 +1741,13 @@ self.addEventListener('fetch', (e) => {
                 CameraRig.isDragging = false;
             });
 
+            // Mouse wheel zoom
             dom.addEventListener('wheel', (e) => {
                 e.preventDefault();
                 CameraRig.desiredDistance = Math.max(9, Math.min(55, CameraRig.desiredDistance + e.deltaY * 0.02));
             }, { passive: false });
 
+            // Mobile Pinch-to-Zoom
             dom.addEventListener('touchstart', (e) => {
                 if (e.touches.length === 2) {
                     CameraRig.pinchStartDist = Math.hypot(
@@ -1857,7 +1770,7 @@ self.addEventListener('fetch', (e) => {
             }, { passive: true });
         }
 
-        // --- UI CONTROLLER ---
+        // --- 10. UI CONTROLLER ---
         const UI = {
             currentCategory: 'inspect',
 
@@ -1867,8 +1780,11 @@ self.addEventListener('fetch', (e) => {
                 const tab = document.getElementById(`tab-${cat}`);
                 if (tab) tab.classList.add('active');
 
-                if (cat === 'inspect') Game.setTool(null);
-                else if (cat === 'bulldoze') Game.setTool('bulldoze');
+                if (cat === 'inspect') {
+                    Game.setTool(null);
+                } else if (cat === 'bulldoze') {
+                    Game.setTool('bulldoze');
+                }
                 this.renderDock();
             },
 
@@ -1925,6 +1841,10 @@ self.addEventListener('fetch', (e) => {
                 });
             },
 
+            highlightDockSelection(toolId) {
+                this.renderDock();
+            },
+
             showInspector(tile) {
                 const b = tile.building;
                 const def = BUILDINGS[b.type];
@@ -1953,6 +1873,7 @@ self.addEventListener('fetch', (e) => {
                 if (def.scienceGen) statsHtml += `<div class="flex justify-between"><span>Research Output:</span><span class="text-indigo-400">+${(def.scienceGen * lvlMult).toFixed(1)} Sci/s</span></div>`;
 
                 document.getElementById('insp-stats').innerHTML = statsHtml;
+
                 const upgCost = Math.round(def.cost * Math.pow(1.65, b.level));
                 document.getElementById('insp-upgrade-cost').textContent = `$${upgCost.toLocaleString()}`;
             },
@@ -1974,6 +1895,7 @@ self.addEventListener('fetch', (e) => {
 
                 document.getElementById('res-science').textContent = Math.floor(State.science);
 
+                // Time & Era progression
                 const hrs = Math.floor(State.timeOfDay).toString().padStart(2, '0');
                 const mins = Math.floor((State.timeOfDay % 1) * 60).toString().padStart(2, '0');
                 document.getElementById('time-display').textContent = `Day ${State.day} • ${hrs}:${mins}`;
@@ -1984,6 +1906,7 @@ self.addEventListener('fetch', (e) => {
                 else if (State.pop >= 30) era = 'Growing Town';
                 document.getElementById('era-label').textContent = era;
 
+                // Contract Banner
                 if (State.contractIndex < CONTRACTS.length) {
                     const c = CONTRACTS[State.contractIndex];
                     document.getElementById('contract-desc').textContent = c.desc;
@@ -1995,6 +1918,7 @@ self.addEventListener('fetch', (e) => {
                     document.getElementById('contract-reward').textContent = 'Master Builder';
                 }
 
+                // Research notification dot
                 const canResearch = TECH_TREE.some(t => !t.unlocked && State.science >= t.cost);
                 document.getElementById('research-badge').classList.toggle('hidden', !canResearch);
             },
@@ -2083,7 +2007,7 @@ self.addEventListener('fetch', (e) => {
             }
         };
 
-        // --- PERSISTENT AUTOSAVE ---
+        // --- 11. PERSISTENT AUTOSAVE & OFFLINE PROGRESSION ---
         const SaveSystem = {
             KEY: 'project_evergrow_save_v1',
 
@@ -2136,11 +2060,12 @@ self.addEventListener('fetch', (e) => {
                         });
                     }
 
+                    // Calculate Offline Progression (capped at 8 hours for balanced economy)
                     if (data.timestamp) {
                         const elapsedSec = Math.min(28800, Math.floor((Date.now() - data.timestamp) / 1000));
                         if (elapsedSec > 45) {
                             tickEconomy();
-                            const offlineEff = 0.45;
+                            const offlineEff = 0.45; // 45% offline efficiency
                             const earnedMoney = Math.max(0, Math.round(State.netIncome * elapsedSec * offlineEff));
                             const earnedGoods = Math.round(elapsedSec * 0.15 * Object.keys(State.tiles).length * 0.05);
 
@@ -2167,7 +2092,7 @@ self.addEventListener('fetch', (e) => {
             }
         };
 
-        // --- MAIN GAME LOOP ---
+        // --- 12. MAIN BOOTSTRAP & GAME LOOP ---
         let lastFrameTime = performance.now();
         let econAccumulator = 0;
         let autosaveAccumulator = 0;
@@ -2204,6 +2129,7 @@ self.addEventListener('fetch', (e) => {
 
             const loaded = SaveSystem.load();
             if (!loaded) {
+                // Seed a welcoming starter road & tree clearing at origin
                 generateTerrainTile(0, 0);
                 generateTerrainTile(1, 0);
                 State.tiles['0,0'].hasTree = false;
