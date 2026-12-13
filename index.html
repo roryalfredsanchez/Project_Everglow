@@ -2,8 +2,17 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Project Evergrow HD - Smooth 3D World Tycoon</title>
+    
+    <!-- Android & Mobile PWA Installation Meta Tags -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="application-name" content="Evergrow HD">
+    <meta name="description" content="Endless, evolving 3D isometric world-building and management tycoon.">
+
     <!-- Tailwind CSS for responsive UI -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Three.js for 3D isometric rendering -->
@@ -97,7 +106,7 @@
                 <div>
                     <div class="flex items-center gap-1.5">
                         <h1 class="font-display font-bold text-base sm:text-lg leading-none tracking-wide text-white">EVERGROW</h1>
-                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">HD SMOOTH</span>
+                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">HD APP</span>
                     </div>
                     <div class="flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium mt-0.5">
                         <span id="era-label">Founding Settlement</span>
@@ -178,6 +187,10 @@
 
             <!-- Utility Action Buttons -->
             <div class="flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-install-app" onclick="PWAInstaller.promptInstall()" class="hidden glass-btn rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1.5 text-emerald-300 border-emerald-400/50 bg-emerald-950/60" title="Install Android App">
+                    <i class="fa-brands fa-android"></i>
+                    <span>Install</span>
+                </button>
                 <button onclick="UI.toggleModal('research-modal')" class="glass-btn rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5 text-indigo-300 relative">
                     <i class="fa-solid fa-microchip"></i>
                     <span class="hidden sm:inline">Research</span>
@@ -361,13 +374,26 @@
     <div id="stats-modal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="glass-panel rounded-3xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-slate-800 flex justify-between items-center">
-                <h2 class="font-display font-bold text-xl text-white"><i class="fa-solid fa-chart-pie mr-2 text-cyan-400"></i>World Ledger & Save</h2>
+                <h2 class="font-display font-bold text-xl text-white"><i class="fa-solid fa-chart-pie mr-2 text-cyan-400"></i>World Ledger & App</h2>
                 <button onclick="UI.toggleModal('stats-modal')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <div class="p-5 space-y-4 overflow-y-auto text-sm">
                 <div id="ledger-breakdown" class="bg-slate-900/80 rounded-2xl p-4 border border-slate-800 space-y-2 text-xs"></div>
+
+                <!-- Android App Installation Card -->
+                <div class="flex items-center justify-between bg-emerald-950/40 rounded-2xl p-4 border border-emerald-500/30">
+                    <div>
+                        <div class="font-semibold text-emerald-300 flex items-center gap-1.5">
+                            <i class="fa-brands fa-android"></i> Install on Android
+                        </div>
+                        <div id="pwa-status-text" class="text-xs text-slate-300 mt-0.5">Add to Home Screen for fullscreen app mode & offline play</div>
+                    </div>
+                    <button id="btn-modal-install" onclick="PWAInstaller.promptInstall()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 shadow">
+                        Install App
+                    </button>
+                </div>
 
                 <div class="flex items-center justify-between bg-slate-900/80 rounded-2xl p-4 border border-slate-800">
                     <div>
@@ -418,13 +444,189 @@
     <script>
         /**
          * ============================================================================
+         * ANDROID PWA INSTALLER & OFFLINE SERVICE WORKER BOOTSTRAP
+         * Generates a crisp 512x512 app icon, injects a valid Web App Manifest,
+         * registers a Service Worker for offline play, and captures Android's
+         * native `beforeinstallprompt` event so the user can install with 1 tap.
+         * ============================================================================
+         */
+        const PWAInstaller = {
+            deferredPrompt: null,
+
+            init() {
+                this.injectManifestAndIcons();
+                this.registerServiceWorker();
+
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    e.preventDefault();
+                    this.deferredPrompt = e;
+                    const topBtn = document.getElementById('btn-install-app');
+                    if (topBtn) topBtn.classList.remove('hidden');
+                    const statusTxt = document.getElementById('pwa-status-text');
+                    if (statusTxt) statusTxt.textContent = 'Ready to install as a standalone Android app!';
+                });
+
+                window.addEventListener('appinstalled', () => {
+                    this.deferredPrompt = null;
+                    const topBtn = document.getElementById('btn-install-app');
+                    if (topBtn) topBtn.classList.add('hidden');
+                    const statusTxt = document.getElementById('pwa-status-text');
+                    if (statusTxt) statusTxt.textContent = 'Installed on your Android device!';
+                    UI.toast('Project Evergrow HD installed to Home Screen!', 'emerald');
+                });
+
+                if (window.matchMedia('(display-mode: standalone)').matches) {
+                    const statusTxt = document.getElementById('pwa-status-text');
+                    if (statusTxt) statusTxt.textContent = 'Running in Standalone Android App Mode';
+                }
+            },
+
+            generateAppIcon(size) {
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+
+                // Rounded gradient background
+                const grad = ctx.createLinearGradient(0, 0, size, size);
+                grad.addColorStop(0, '#0f172a');
+                grad.addColorStop(0.5, '#065f46');
+                grad.addColorStop(1, '#0284c7');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, size, size);
+
+                // Isometric emerald island diamond
+                const cx = size * 0.5;
+                const cy = size * 0.58;
+                const r = size * 0.34;
+                ctx.fillStyle = '#34d399';
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - r * 0.55);
+                ctx.lineTo(cx + r, cy);
+                ctx.lineTo(cx, cy + r * 0.55);
+                ctx.lineTo(cx - r, cy);
+                ctx.closePath();
+                ctx.fill();
+
+                // Earth plinth sides
+                ctx.fillStyle = '#059669';
+                ctx.beginPath();
+                ctx.moveTo(cx - r, cy);
+                ctx.lineTo(cx, cy + r * 0.55);
+                ctx.lineTo(cx, cy + r * 0.8);
+                ctx.lineTo(cx - r, cy + r * 0.25);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#047857';
+                ctx.beginPath();
+                ctx.moveTo(cx + r, cy);
+                ctx.lineTo(cx, cy + r * 0.55);
+                ctx.lineTo(cx, cy + r * 0.8);
+                ctx.lineTo(cx + r, cy + r * 0.25);
+                ctx.closePath();
+                ctx.fill();
+
+                // Stylized skyscraper tower
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(cx - size * 0.08, cy - size * 0.24, size * 0.16, size * 0.26);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(cx - size * 0.05, cy - size * 0.20, size * 0.10, size * 0.04);
+                ctx.fillRect(cx - size * 0.05, cy - size * 0.12, size * 0.10, size * 0.04);
+
+                return canvas.toDataURL('image/png');
+            },
+
+            injectManifestAndIcons() {
+                try {
+                    const icon192 = this.generateAppIcon(192);
+                    const icon512 = this.generateAppIcon(512);
+
+                    const appleIcon = document.createElement('link');
+                    appleIcon.rel = 'apple-touch-icon';
+                    appleIcon.href = icon192;
+                    document.head.appendChild(appleIcon);
+
+                    const manifest = {
+                        name: 'Project Evergrow HD',
+                        short_name: 'Evergrow HD',
+                        description: 'Endless 3D Isometric World-Building & Management Tycoon',
+                        start_url: window.location.href,
+                        scope: './',
+                        display: 'standalone',
+                        orientation: 'any',
+                        background_color: '#0b1120',
+                        theme_color: '#0f172a',
+                        icons: [
+                            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                        ]
+                    };
+
+                    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                    const manifestURL = URL.createObjectURL(blob);
+                    const link = document.createElement('link');
+                    link.rel = 'manifest';
+                    link.href = manifestURL;
+                    document.head.appendChild(link);
+                } catch (err) {
+                    console.warn('Manifest setup:', err);
+                }
+            },
+
+            registerServiceWorker() {
+                if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+                    const swCode = `
+                        const CACHE_NAME = 'evergrow-hd-v1';
+                        self.addEventListener('install', (e) => {
+                            self.skipWaiting();
+                            e.waitUntil(
+                                caches.open(CACHE_NAME).then((cache) => cache.addAll([self.registration.scope]).catch(() => {}))
+                            );
+                        });
+                        self.addEventListener('activate', (e) => {
+                            e.waitUntil(self.clients.claim());
+                        });
+                        self.addEventListener('fetch', (e) => {
+                            if (e.request.method !== 'GET') return;
+                            e.respondWith(
+                                caches.match(e.request).then((cached) => {
+                                    const fetched = fetch(e.request).then((networkRes) => {
+                                        if (networkRes && networkRes.status === 200) {
+                                            const copy = networkRes.clone();
+                                            caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
+                                        }
+                                        return networkRes;
+                                    }).catch(() => cached);
+                                    return cached || fetched;
+                                })
+                            );
+                        });
+                    `;
+                    try {
+                        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                        const swUrl = URL.createObjectURL(swBlob);
+                        navigator.serviceWorker.register(swUrl).catch(() => {});
+                    } catch (e) {}
+                }
+            },
+
+            async promptInstall() {
+                if (this.deferredPrompt) {
+                    this.deferredPrompt.prompt();
+                    const { outcome } = await this.deferredPrompt.userChoice;
+                    if (outcome === 'accepted') {
+                        this.deferredPrompt = null;
+                    }
+                } else {
+                    UI.toast('In Chrome: Tap the ⋮ menu (top-right) → "Install app" or "Add to Home screen"', 'emerald');
+                }
+            }
+        };
+
+        /**
+         * ============================================================================
          * PROJECT EVERGROW HD - SMOOTH ANTI-ALIASED 3D ENGINE
-         * Upgrades over v1:
-         * - Supersampled Retina PixelRatio & ACESFilmic Tone Mapping
-         * - Procedural High-Resolution Canvas Textures (Mipmapped & Anisotropic)
-         * - Smooth Beveled Geometry & High-Segment Curved Architecture (No jagged edges)
-         * - Exponential Damping / Inertia on Camera Pan, Zoom, and Orbit Rotation
-         * - 2048x2048 PCFSoftShadowMap with tuned bias to eliminate shadow aliasing
          * ============================================================================
          */
 
@@ -543,7 +745,7 @@
             }
         };
 
-        // --- PROCEDURAL SMOOTH TEXTURE GENERATOR (ELIMINATES PIXELATION) ---
+        // --- PROCEDURAL SMOOTH TEXTURE GENERATOR ---
         function createProceduralTexture(type, maxAniso) {
             const canvas = document.createElement('canvas');
             canvas.width = 512;
@@ -556,7 +758,6 @@
                 ctx.fillStyle = base;
                 ctx.fillRect(0, 0, 512, 512);
 
-                // Soft organic micro-gradient patches for velvet smoothness
                 for (let i = 0; i < 180; i++) {
                     const x = Math.random() * 512;
                     const y = Math.random() * 512;
@@ -591,14 +792,12 @@
             } else if (type === 'road') {
                 ctx.fillStyle = '#334155';
                 ctx.fillRect(0, 0, 512, 512);
-                // Smooth asphalt grain
                 for (let i = 0; i < 600; i++) {
                     ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)';
                     ctx.beginPath();
                     ctx.arc(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 3, 0, Math.PI * 2);
                     ctx.fill();
                 }
-                // Crisp lane edge lines
                 ctx.fillStyle = 'rgba(248, 250, 252, 0.28)';
                 ctx.fillRect(24, 0, 12, 512);
                 ctx.fillRect(476, 0, 12, 512);
@@ -669,7 +868,6 @@
                 stencil: false
             });
             renderer.setSize(window.innerWidth, window.innerHeight);
-            // Supersampled crisp pixel ratio (up to 2.5x on Retina/OLED screens)
             renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
             renderer.shadowMap.enabled = true;
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -680,7 +878,6 @@
 
             const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
-            // Smooth PBR Materials with Mipmapped Textures
             Mats = {
                 grass1: new THREE.MeshStandardMaterial({ map: createProceduralTexture('grass1', maxAniso), roughness: 0.78, metalness: 0.02 }),
                 grass2: new THREE.MeshStandardMaterial({ map: createProceduralTexture('grass2', maxAniso), roughness: 0.78, metalness: 0.02 }),
@@ -715,14 +912,12 @@
                 previewInvalid: new THREE.MeshStandardMaterial({ color: 0xef4444, transparent: true, opacity: 0.6, roughness: 0.3 })
             };
 
-            // Pre-build smooth beveled tile geometries for instant rendering
             SharedGeos = {
                 tile: createSmoothBoxGeometry(TILE_SIZE * 0.99, 0.42, TILE_SIZE * 0.99, 0.07, 3),
                 water: createSmoothBoxGeometry(TILE_SIZE * 0.995, 0.30, TILE_SIZE * 0.995, 0.04, 2),
                 roadSlab: createSmoothBoxGeometry(TILE_SIZE * 0.985, 0.08, TILE_SIZE * 0.985, 0.025, 2)
             };
 
-            // Three-Point Studio + Sky Lighting
             hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x334155, 0.72);
             scene.add(hemiLight);
 
@@ -789,7 +984,6 @@
 
             const r = State.gridRadius;
 
-            // Smooth beveled earth plinth underneath the island
             const baseSize = r * 2 * TILE_SIZE + 0.5;
             const baseGeo = createSmoothBoxGeometry(baseSize, 1.4, baseSize, 0.18, 4);
             const baseMat = new THREE.MeshStandardMaterial({ color: 0x452714, roughness: 0.88 });
@@ -836,7 +1030,6 @@
             }
         }
 
-        // Lush, smooth spherical foliage clusters instead of low-poly cones
         function createTreeMesh(seed) {
             const g = new THREE.Group();
             const scale = 0.82 + (Math.abs(seed) % 5) * 0.09;
@@ -860,7 +1053,6 @@
             return g;
         }
 
-        // High-Segment, Smoothly Beveled 3D Buildings
         function createBuildingMesh(type, level = 1, rot = 0) {
             const g = new THREE.Group();
             g.rotation.y = (rot * Math.PI) / 2;
@@ -1048,7 +1240,7 @@
             return g;
         }
 
-        // --- LIVING WORLD AGENTS (SMOOTH CURVED MODELS) ---
+        // --- LIVING WORLD AGENTS ---
         const agents = [];
 
         function syncLivingWorld() {
@@ -1119,14 +1311,12 @@
             if (State.simSpeed === 0) return;
             const mult = State.simSpeed;
 
-            // Gentle water shimmer
             waterPhase += dt * 1.8 * mult;
             const waterY = -0.05 + Math.sin(waterPhase) * 0.015;
             for (let i = 0; i < waterMeshes.length; i++) {
                 waterMeshes[i].position.y = waterY;
             }
 
-            // Smooth rotor spin
             for (let i = 0; i < animatedRotors.length; i++) {
                 animatedRotors[i].rotation.z -= dt * 2.2 * mult;
             }
@@ -1366,7 +1556,6 @@
             pinchStartDist: 0,
 
             step(dt) {
-                // Frame-rate independent exponential smoothing for buttery camera glide
                 const smooth = 1 - Math.exp(-12 * dt);
                 this.currentTarget.lerp(this.desiredTarget, smooth);
                 this.currentDistance += (this.desiredDistance - this.currentDistance) * smooth;
@@ -1886,7 +2075,7 @@
             }
         };
 
-        // --- PERSISTENT AUTOSAVE (SHARES PROGRESS SEAMLESSLY OR SAVES INDEPENDENTLY) ---
+        // --- PERSISTENT AUTOSAVE ---
         const SaveSystem = {
             KEY: 'project_evergrow_save_v1',
 
@@ -2001,6 +2190,7 @@
         }
 
         window.onload = function () {
+            PWAInstaller.init();
             initThree();
             setupControls();
 
