@@ -13,6 +13,9 @@
     <meta name="application-name" content="Evergrow HD">
     <meta name="description" content="Endless, evolving 3D isometric world-building and management tycoon.">
 
+    <!-- Inline Data-URI Web App Manifest for Android WebAPK Installation -->
+    <link rel="manifest" id="pwa-manifest" href='data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Project%20Evergrow%20HD%22%2C%22short_name%22%3A%22Evergrow%20HD%22%2C%22description%22%3A%22Endless%203D%20Isometric%20World-Building%20Tycoon%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22any%22%2C%22background_color%22%3A%22%230b1120%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%27110%27%20fill%3D%27%230f172a%27%2F%3E%3Cpolygon%20points%3D%27256%2C190%20430%2C290%20256%2C390%2082%2C290%27%20fill%3D%27%2334d399%27%2F%3E%3Cpolygon%20points%3D%2782%2C290%20256%2C390%20256%2C440%2082%2C340%27%20fill%3D%27%23059669%27%2F%3E%3Cpolygon%20points%3D%27430%2C290%20256%2C390%20256%2C440%20430%2C340%27%20fill%3D%27%23047857%27%2F%3E%3Crect%20x%3D%27210%27%20y%3D%27125%27%20width%3D%2792%27%20height%3D%27165%27%20rx%3D%2712%27%20fill%3D%27%23f8fafc%27%2F%3E%3Crect%20x%3D%27228%27%20y%3D%27150%27%20width%3D%2756%27%20height%3D%2722%27%20fill%3D%27%2338bdf8%27%2F%3E%3Crect%20x%3D%27228%27%20y%3D%27190%27%20width%3D%2756%27%20height%3D%2722%27%20fill%3D%27%2338bdf8%27%2F%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%20512x512%20any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D'>
+
     <!-- Tailwind CSS for responsive UI -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Three.js for 3D isometric rendering -->
@@ -187,7 +190,7 @@
 
             <!-- Utility Action Buttons -->
             <div class="flex items-center gap-1.5 pointer-events-auto">
-                <button id="btn-install-app" onclick="PWAInstaller.promptInstall()" class="hidden glass-btn rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1.5 text-emerald-300 border-emerald-400/50 bg-emerald-950/60" title="Install Android App">
+                <button id="btn-install-app" onclick="PWAInstaller.promptInstall()" class="glass-btn rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1.5 text-emerald-300 border-emerald-400/50 bg-emerald-950/60" title="Install Android App">
                     <i class="fa-brands fa-android"></i>
                     <span>Install</span>
                 </button>
@@ -383,16 +386,21 @@
                 <div id="ledger-breakdown" class="bg-slate-900/80 rounded-2xl p-4 border border-slate-800 space-y-2 text-xs"></div>
 
                 <!-- Android App Installation Card -->
-                <div class="flex items-center justify-between bg-emerald-950/40 rounded-2xl p-4 border border-emerald-500/30">
-                    <div>
-                        <div class="font-semibold text-emerald-300 flex items-center gap-1.5">
-                            <i class="fa-brands fa-android"></i> Install on Android
+                <div class="bg-emerald-950/40 rounded-2xl p-4 border border-emerald-500/30 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-semibold text-emerald-300 flex items-center gap-1.5">
+                                <i class="fa-brands fa-android"></i> Install on Android
+                            </div>
+                            <div id="pwa-status-text" class="text-xs text-slate-300 mt-0.5">Add to Home Screen for fullscreen app mode</div>
                         </div>
-                        <div id="pwa-status-text" class="text-xs text-slate-300 mt-0.5">Add to Home Screen for fullscreen app mode & offline play</div>
+                        <button id="btn-modal-install" onclick="PWAInstaller.promptInstall()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 shadow">
+                            Install App
+                        </button>
                     </div>
-                    <button id="btn-modal-install" onclick="PWAInstaller.promptInstall()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 shadow">
-                        Install App
-                    </button>
+                    <div class="text-[11px] text-slate-300 bg-slate-900/70 rounded-xl p-2.5 border border-slate-800 leading-relaxed">
+                        <strong>Manual Android Chrome Install:</strong> Tap the <strong>⋮</strong> menu at the top-right of Chrome &rarr; select <strong>Add to Home screen</strong> &rarr; tap <strong>Install</strong>.
+                    </div>
                 </div>
 
                 <div class="flex items-center justify-between bg-slate-900/80 rounded-2xl p-4 border border-slate-800">
@@ -414,6 +422,29 @@
                     </button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- ANDROID INSTALL HELP MODAL (FALLBACK WHEN AUTOMATIC PROMPT IS SUPPRESSED) -->
+    <div id="install-guide-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl w-full max-w-md p-6 border border-emerald-500/40 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl shrink-0">
+                    <i class="fa-brands fa-android"></i>
+                </div>
+                <div>
+                    <h2 class="font-display font-bold text-xl text-white">Install Evergrow HD on Android</h2>
+                    <p class="text-xs text-slate-400">Follow these 3 quick steps in Google Chrome:</p>
+                </div>
+            </div>
+            <ol class="text-xs text-slate-200 space-y-2.5 bg-slate-900/90 p-4 rounded-2xl border border-slate-800 list-decimal list-inside">
+                <li>Make sure you opened the live <strong>github.io</strong> link in <strong>Google Chrome</strong> (not inside the GitHub app preview).</li>
+                <li>Tap the <strong>three dots (⋮)</strong> in the top-right corner of Chrome.</li>
+                <li>Tap <strong>Add to Home screen</strong> (or <strong>Install app</strong>) and confirm <strong>Install</strong>.</li>
+            </ol>
+            <button onclick="UI.toggleModal('install-guide-modal')" class="w-full bg-gradient-to-r from-emerald-500 to-cyan-600 text-slate-950 font-bold py-3 rounded-xl text-sm shadow-lg">
+                Got It
+            </button>
         </div>
     </div>
 
@@ -444,26 +475,32 @@
     <script>
         /**
          * ============================================================================
-         * ANDROID PWA INSTALLER & OFFLINE SERVICE WORKER BOOTSTRAP
-         * Generates a crisp 512x512 app icon, injects a valid Web App Manifest,
-         * registers a Service Worker for offline play, and captures Android's
-         * native `beforeinstallprompt` event so the user can install with 1 tap.
+         * ANDROID PWA INSTALLER CONTROLLER
+         * Uses static Data-URI manifest in <head> so Android Chrome's WebAPK builder
+         * can mint a standalone Android app, and provides a reliable fallback guide
+         * if opened inside an in-app browser or if Chrome suppresses auto-prompts.
          * ============================================================================
          */
         const PWAInstaller = {
             deferredPrompt: null,
 
             init() {
-                this.injectManifestAndIcons();
-                this.registerServiceWorker();
+                // Inject dynamic start_url matching the exact hosted GitHub Pages URL
+                try {
+                    const manifestEl = document.getElementById('pwa-manifest');
+                    if (manifestEl) {
+                        const rawJson = decodeURIComponent(manifestEl.href.split(',')[1]);
+                        const obj = JSON.parse(rawJson);
+                        obj.start_url = window.location.href;
+                        manifestEl.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(obj));
+                    }
+                } catch (e) {}
 
                 window.addEventListener('beforeinstallprompt', (e) => {
                     e.preventDefault();
                     this.deferredPrompt = e;
-                    const topBtn = document.getElementById('btn-install-app');
-                    if (topBtn) topBtn.classList.remove('hidden');
                     const statusTxt = document.getElementById('pwa-status-text');
-                    if (statusTxt) statusTxt.textContent = 'Ready to install as a standalone Android app!';
+                    if (statusTxt) statusTxt.textContent = 'Ready for 1-tap Android installation!';
                 });
 
                 window.addEventListener('appinstalled', () => {
@@ -476,138 +513,10 @@
                 });
 
                 if (window.matchMedia('(display-mode: standalone)').matches) {
+                    const topBtn = document.getElementById('btn-install-app');
+                    if (topBtn) topBtn.classList.add('hidden');
                     const statusTxt = document.getElementById('pwa-status-text');
                     if (statusTxt) statusTxt.textContent = 'Running in Standalone Android App Mode';
-                }
-            },
-
-            generateAppIcon(size) {
-                const canvas = document.createElement('canvas');
-                canvas.width = size;
-                canvas.height = size;
-                const ctx = canvas.getContext('2d');
-
-                // Rounded gradient background
-                const grad = ctx.createLinearGradient(0, 0, size, size);
-                grad.addColorStop(0, '#0f172a');
-                grad.addColorStop(0.5, '#065f46');
-                grad.addColorStop(1, '#0284c7');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, size, size);
-
-                // Isometric emerald island diamond
-                const cx = size * 0.5;
-                const cy = size * 0.58;
-                const r = size * 0.34;
-                ctx.fillStyle = '#34d399';
-                ctx.beginPath();
-                ctx.moveTo(cx, cy - r * 0.55);
-                ctx.lineTo(cx + r, cy);
-                ctx.lineTo(cx, cy + r * 0.55);
-                ctx.lineTo(cx - r, cy);
-                ctx.closePath();
-                ctx.fill();
-
-                // Earth plinth sides
-                ctx.fillStyle = '#059669';
-                ctx.beginPath();
-                ctx.moveTo(cx - r, cy);
-                ctx.lineTo(cx, cy + r * 0.55);
-                ctx.lineTo(cx, cy + r * 0.8);
-                ctx.lineTo(cx - r, cy + r * 0.25);
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.fillStyle = '#047857';
-                ctx.beginPath();
-                ctx.moveTo(cx + r, cy);
-                ctx.lineTo(cx, cy + r * 0.55);
-                ctx.lineTo(cx, cy + r * 0.8);
-                ctx.lineTo(cx + r, cy + r * 0.25);
-                ctx.closePath();
-                ctx.fill();
-
-                // Stylized skyscraper tower
-                ctx.fillStyle = '#f8fafc';
-                ctx.fillRect(cx - size * 0.08, cy - size * 0.24, size * 0.16, size * 0.26);
-                ctx.fillStyle = '#38bdf8';
-                ctx.fillRect(cx - size * 0.05, cy - size * 0.20, size * 0.10, size * 0.04);
-                ctx.fillRect(cx - size * 0.05, cy - size * 0.12, size * 0.10, size * 0.04);
-
-                return canvas.toDataURL('image/png');
-            },
-
-            injectManifestAndIcons() {
-                try {
-                    const icon192 = this.generateAppIcon(192);
-                    const icon512 = this.generateAppIcon(512);
-
-                    const appleIcon = document.createElement('link');
-                    appleIcon.rel = 'apple-touch-icon';
-                    appleIcon.href = icon192;
-                    document.head.appendChild(appleIcon);
-
-                    const manifest = {
-                        name: 'Project Evergrow HD',
-                        short_name: 'Evergrow HD',
-                        description: 'Endless 3D Isometric World-Building & Management Tycoon',
-                        start_url: window.location.href,
-                        scope: './',
-                        display: 'standalone',
-                        orientation: 'any',
-                        background_color: '#0b1120',
-                        theme_color: '#0f172a',
-                        icons: [
-                            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-                            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-                        ]
-                    };
-
-                    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-                    const manifestURL = URL.createObjectURL(blob);
-                    const link = document.createElement('link');
-                    link.rel = 'manifest';
-                    link.href = manifestURL;
-                    document.head.appendChild(link);
-                } catch (err) {
-                    console.warn('Manifest setup:', err);
-                }
-            },
-
-            registerServiceWorker() {
-                if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-                    const swCode = `
-                        const CACHE_NAME = 'evergrow-hd-v1';
-                        self.addEventListener('install', (e) => {
-                            self.skipWaiting();
-                            e.waitUntil(
-                                caches.open(CACHE_NAME).then((cache) => cache.addAll([self.registration.scope]).catch(() => {}))
-                            );
-                        });
-                        self.addEventListener('activate', (e) => {
-                            e.waitUntil(self.clients.claim());
-                        });
-                        self.addEventListener('fetch', (e) => {
-                            if (e.request.method !== 'GET') return;
-                            e.respondWith(
-                                caches.match(e.request).then((cached) => {
-                                    const fetched = fetch(e.request).then((networkRes) => {
-                                        if (networkRes && networkRes.status === 200) {
-                                            const copy = networkRes.clone();
-                                            caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
-                                        }
-                                        return networkRes;
-                                    }).catch(() => cached);
-                                    return cached || fetched;
-                                })
-                            );
-                        });
-                    `;
-                    try {
-                        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                        const swUrl = URL.createObjectURL(swBlob);
-                        navigator.serviceWorker.register(swUrl).catch(() => {});
-                    } catch (e) {}
                 }
             },
 
@@ -619,7 +528,7 @@
                         this.deferredPrompt = null;
                     }
                 } else {
-                    UI.toast('In Chrome: Tap the ⋮ menu (top-right) → "Install app" or "Add to Home screen"', 'emerald');
+                    UI.toggleModal('install-guide-modal');
                 }
             }
         };
