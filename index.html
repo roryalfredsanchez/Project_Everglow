@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Project Evergrow HD - Smooth 3D World Tycoon</title>
+    <!-- Tailwind CSS for responsive UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js for 3D isometric rendering -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- FontAwesome for crisp game icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Rajdhani for sleek tycoon UI -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background-color: #0b1120;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .font-display {
+            font-family: 'Rajdhani', sans-serif;
+        }
+        /* Ultra-smooth glassmorphism panels */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+        }
+        .glass-btn {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .glass-btn:hover:not(:disabled) {
+            background: rgba(51, 65, 85, 0.95);
+            border-color: rgba(56, 189, 248, 0.6);
+            transform: translateY(-2px);
+        }
+        .glass-btn:active:not(:disabled) {
+            transform: translateY(0) scale(0.96);
+        }
+        .glass-btn.active {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border-color: #7dd3fc;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes slideUpFade {
+            0% { opacity: 0; transform: translateY(15px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-10px); }
+        }
+        .toast-msg {
+            animation: slideUpFade 3.5s forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-100">
+
+    <!-- 3D Viewport Container -->
+    <div id="canvas-container" class="fixed inset-0 z-0"></div>
+
+    <!-- TOP BAR: Resources, Economy & Environment Controls -->
+    <header class="fixed top-0 left-0 right-0 z-20 p-2 sm:p-3 pointer-events-none flex flex-col gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 max-w-7xl mx-auto w-full">
+            
+            <!-- Brand & Era Badge -->
+            <div class="glass-panel rounded-2xl px-3 py-1.5 flex items-center gap-2.5 pointer-events-auto">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center shadow-lg">
+                    <i class="fa-solid fa-city text-slate-950 text-sm"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-display font-bold text-base sm:text-lg leading-none tracking-wide text-white">EVERGROW</h1>
+                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">HD SMOOTH</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium mt-0.5">
+                        <span id="era-label">Founding Settlement</span>
+                        <span>•</span>
+                        <span id="time-display">Day 1 • 08:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Core Economy & Resources Ticker -->
+            <div class="glass-panel rounded-2xl px-3 py-1.5 flex items-center gap-3 sm:gap-5 pointer-events-auto overflow-x-auto no-scrollbar max-w-full">
+                <!-- Money -->
+                <div class="flex items-center gap-2 shrink-0" title="Treasury & Net Income/sec">
+                    <div class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                        <i class="fa-solid fa-coins text-xs"></i>
+                    </div>
+                    <div>
+                        <div id="res-money" class="font-display font-bold text-sm sm:text-base text-amber-300 leading-none">$2,200</div>
+                        <div id="res-income" class="text-[10px] text-emerald-400 font-medium leading-tight">+$0/s</div>
+                    </div>
+                </div>
+
+                <!-- Population / Workforce -->
+                <div class="flex items-center gap-2 shrink-0" title="Citizens & Available Workforce">
+                    <div class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center">
+                        <i class="fa-solid fa-users text-xs"></i>
+                    </div>
+                    <div>
+                        <div id="res-pop" class="font-display font-bold text-sm sm:text-base text-sky-200 leading-none">0 / 0</div>
+                        <div class="text-[10px] text-slate-400 leading-tight">Workforce</div>
+                    </div>
+                </div>
+
+                <!-- Raw Materials -->
+                <div class="flex items-center gap-2 shrink-0" title="Raw Materials (Farms & Mines)">
+                    <div class="w-7 h-7 rounded-lg bg-lime-500/20 text-lime-400 flex items-center justify-center">
+                        <i class="fa-solid fa-wheat-awn text-xs"></i>
+                    </div>
+                    <div>
+                        <div id="res-raw" class="font-display font-bold text-sm sm:text-base text-lime-200 leading-none">25</div>
+                        <div class="text-[10px] text-slate-400 leading-tight">Raw Mats</div>
+                    </div>
+                </div>
+
+                <!-- Manufactured Goods -->
+                <div class="flex items-center gap-2 shrink-0" title="Manufactured Goods (Factories -> Shops)">
+                    <div class="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center">
+                        <i class="fa-solid fa-boxes-stacked text-xs"></i>
+                    </div>
+                    <div>
+                        <div id="res-goods" class="font-display font-bold text-sm sm:text-base text-purple-200 leading-none">5</div>
+                        <div class="text-[10px] text-slate-400 leading-tight">Goods</div>
+                    </div>
+                </div>
+
+                <!-- Power Grid -->
+                <div class="flex items-center gap-2 shrink-0" title="Power Grid Balance">
+                    <div class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+                        <i class="fa-solid fa-bolt text-xs"></i>
+                    </div>
+                    <div>
+                        <div id="res-power" class="font-display font-bold text-sm sm:text-base text-cyan-200 leading-none">0 / 0</div>
+                        <div class="text-[10px] text-slate-400 leading-tight">Power MW</div>
+                    </div>
+                </div>
+
+                <!-- Research Science -->
+                <div class="flex items-center gap-2 shrink-0" title="Research Points">
+                    <div class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+                        <i class="fa-solid fa-flask text-xs"></i>
+                    </div>
+                    <div>
+                        <div id="res-science" class="font-display font-bold text-sm sm:text-base text-indigo-200 leading-none">10</div>
+                        <div class="text-[10px] text-slate-400 leading-tight">Science</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Utility Action Buttons -->
+            <div class="flex items-center gap-1.5 pointer-events-auto">
+                <button onclick="UI.toggleModal('research-modal')" class="glass-btn rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5 text-indigo-300 relative">
+                    <i class="fa-solid fa-microchip"></i>
+                    <span class="hidden sm:inline">Research</span>
+                    <span id="research-badge" class="hidden w-2 h-2 rounded-full bg-indigo-400 animate-ping"></span>
+                </button>
+                <button onclick="UI.toggleModal('territory-modal')" class="glass-btn rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5 text-emerald-300">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span class="hidden sm:inline">Expand</span>
+                </button>
+                <button onclick="Game.cycleSpeed()" id="btn-speed" class="glass-btn rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1 text-amber-300" title="Simulation Speed">
+                    <i class="fa-solid fa-play"></i>
+                    <span>1x</span>
+                </button>
+                <button onclick="UI.toggleModal('stats-modal')" class="glass-btn rounded-xl p-2 text-xs text-slate-300" title="Economy & Settings">
+                    <i class="fa-solid fa-sliders"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Active Contract & Weather Bar -->
+        <div class="max-w-7xl mx-auto w-full flex justify-between items-start pointer-events-none">
+            <div id="contract-pill" class="glass-panel rounded-xl px-3 py-1.5 pointer-events-auto flex items-center gap-3 text-xs border-l-4 border-l-amber-400">
+                <div>
+                    <div class="text-[10px] uppercase tracking-wider text-amber-400 font-bold">Active Contract</div>
+                    <div id="contract-desc" class="text-slate-200 font-medium">Build 3 Roads to start your network</div>
+                </div>
+                <div class="text-right">
+                    <div id="contract-progress" class="font-display font-bold text-sm text-white">0 / 3</div>
+                    <div id="contract-reward" class="text-[10px] text-emerald-400">+$400</div>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-xl px-2.5 py-1.5 pointer-events-auto flex items-center gap-2 text-xs">
+                <span id="weather-icon" class="text-amber-300"><i class="fa-solid fa-sun"></i></span>
+                <span id="weather-label" class="hidden sm:inline text-slate-300">Clear</span>
+                <div class="h-3 w-[1px] bg-slate-700"></div>
+                <button onclick="CameraRig.rotateStep(-1)" class="p-1 hover:text-cyan-400 transition" title="Rotate Camera Left"><i class="fa-solid fa-rotate-left"></i></button>
+                <button onclick="CameraRig.rotateStep(1)" class="p-1 hover:text-cyan-400 transition" title="Rotate Camera Right"><i class="fa-solid fa-rotate-right"></i></button>
+                <button onclick="CameraRig.reset()" class="p-1 hover:text-cyan-400 transition" title="Center Camera"><i class="fa-solid fa-crosshairs"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast-container" class="fixed top-28 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5 pointer-events-none w-full max-w-md px-4"></div>
+
+    <!-- SELECTED BUILDING INSPECTOR PANEL -->
+    <div id="inspector-panel" class="hidden fixed bottom-28 sm:bottom-32 right-3 left-3 sm:left-auto sm:w-80 glass-panel rounded-2xl p-4 z-20 transition-all">
+        <div class="flex justify-between items-start mb-2">
+            <div>
+                <span id="insp-category" class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">Residential</span>
+                <h3 id="insp-name" class="font-display font-bold text-lg text-white mt-0.5">Homestead</h3>
+            </div>
+            <button onclick="Game.deselectTile()" class="text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-300 mb-3">
+            <span class="px-2 py-0.5 rounded bg-slate-800 font-semibold text-amber-300" id="insp-level">Level 1</span>
+            <span id="insp-status" class="text-emerald-400"><i class="fa-solid fa-circle-check"></i> Operating</span>
+        </div>
+        <p id="insp-desc" class="text-xs text-slate-400 mb-3 leading-relaxed">Houses citizens who supply workforce to farms, factories, and shops.</p>
+        
+        <div id="insp-stats" class="bg-slate-900/70 rounded-xl p-2.5 mb-3 text-xs space-y-1 border border-slate-800"></div>
+
+        <div class="grid grid-cols-2 gap-2">
+            <button id="btn-upgrade" onclick="Game.upgradeSelected()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold py-2 px-3 rounded-xl text-xs flex flex-col items-center justify-center shadow-lg transition">
+                <span><i class="fa-solid fa-arrow-up-right-dots mr-1"></i>Upgrade</span>
+                <span id="insp-upgrade-cost" class="text-[10px] text-emerald-200 font-normal">$250</span>
+            </button>
+            <button onclick="Game.demolishSelected()" class="bg-rose-950/80 hover:bg-rose-900 border border-rose-700/50 text-rose-200 font-semibold py-2 px-3 rounded-xl text-xs flex flex-col items-center justify-center transition">
+                <span><i class="fa-solid fa-trash-can mr-1"></i>Demolish</span>
+                <span class="text-[10px] text-rose-400 font-normal">50% Refund</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- BOTTOM DOCK -->
+    <footer class="fixed bottom-0 left-0 right-0 z-20 p-2 sm:p-3 pointer-events-none">
+        <div class="max-w-5xl mx-auto flex flex-col gap-2 pointer-events-auto">
+            
+            <div id="build-helper-bar" class="hidden self-center glass-panel rounded-full px-4 py-1.5 flex items-center gap-4 text-xs">
+                <span class="text-cyan-300 font-medium"><i class="fa-solid fa-hammer mr-1.5"></i>Tap grid to place <strong id="selected-build-name">Road</strong></span>
+                <button onclick="Game.rotatePlacement()" class="bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-full text-amber-300 font-semibold flex items-center gap-1">
+                    <i class="fa-solid fa-rotate"></i> Rotate
+                </button>
+                <button onclick="Game.setTool(null)" class="text-rose-400 hover:text-rose-300 font-semibold">
+                    Cancel
+                </button>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-2 flex flex-col gap-2">
+                <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1 border-b border-slate-800/80">
+                    <button onclick="UI.selectCategory('inspect')" id="tab-inspect" class="cat-tab glass-btn active rounded-xl px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-hand-pointer"></i> Inspect
+                    </button>
+                    <button onclick="UI.selectCategory('infra')" id="tab-infra" class="cat-tab glass-btn rounded-xl px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-road"></i> Infrastructure
+                    </button>
+                    <button onclick="UI.selectCategory('res')" id="tab-res" class="cat-tab glass-btn rounded-xl px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-house"></i> Residential
+                    </button>
+                    <button onclick="UI.selectCategory('ind')" id="tab-ind" class="cat-tab glass-btn rounded-xl px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-industry"></i> Farms & Industry
+                    </button>
+                    <button onclick="UI.selectCategory('com')" id="tab-com" class="cat-tab glass-btn rounded-xl px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-shop"></i> Commerce & Tech
+                    </button>
+                    <button onclick="UI.selectCategory('bulldoze')" id="tab-bulldoze" class="cat-tab glass-btn rounded-xl px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 shrink-0 text-rose-300">
+                        <i class="fa-solid fa-bulldozer"></i> Bulldoze
+                    </button>
+                </div>
+
+                <div id="building-dock" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 min-h-[68px]"></div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- RESEARCH MODAL -->
+    <div id="research-modal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-800 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-display font-bold text-xl text-white">Research & Innovation</h2>
+                        <p class="text-xs text-slate-400">Unlock advanced supply chains, clean energy & mega-structures</p>
+                    </div>
+                </div>
+                <button onclick="UI.toggleModal('research-modal')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="research-list" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+    </div>
+
+    <!-- TERRITORY EXPANSION MODAL -->
+    <div id="territory-modal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl w-full max-w-xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-800 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-display font-bold text-xl text-white">Territory Expansion</h2>
+                        <p class="text-xs text-slate-400">Acquire adjacent sectors to expand your endless world</p>
+                    </div>
+                </div>
+                <button onclick="UI.toggleModal('territory-modal')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 overflow-y-auto">
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <div class="text-xs text-emerald-400 font-bold uppercase">Current World Boundaries</div>
+                        <div id="territory-size-text" class="font-display font-bold text-2xl text-white mt-0.5">12 × 12 Sectors</div>
+                        <div class="text-xs text-slate-400 mt-1">Each expansion adds new fertile plains, forests, and buildable plots.</div>
+                    </div>
+                    <i class="fa-solid fa-globe text-4xl text-emerald-500/30"></i>
+                </div>
+
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 border border-emerald-500/30 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div>
+                        <h4 class="font-bold text-white text-base">Survey & Annex Outer Ring</h4>
+                        <p class="text-xs text-slate-300 mt-1">Expands map perimeter by +2 tiles in every direction with procedural terrain features.</p>
+                    </div>
+                    <button id="btn-expand-land" onclick="Game.expandTerritory()" class="w-full sm:w-auto shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-5 rounded-xl text-sm shadow-lg transition">
+                        Expand ($3,000)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ECONOMY LEDGER & SETTINGS MODAL -->
+    <div id="stats-modal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-800 flex justify-between items-center">
+                <h2 class="font-display font-bold text-xl text-white"><i class="fa-solid fa-chart-pie mr-2 text-cyan-400"></i>World Ledger & Save</h2>
+                <button onclick="UI.toggleModal('stats-modal')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 overflow-y-auto text-sm">
+                <div id="ledger-breakdown" class="bg-slate-900/80 rounded-2xl p-4 border border-slate-800 space-y-2 text-xs"></div>
+
+                <div class="flex items-center justify-between bg-slate-900/80 rounded-2xl p-4 border border-slate-800">
+                    <div>
+                        <div class="font-semibold text-white">Graphics Quality</div>
+                        <div class="text-xs text-slate-400">Toggle Ultra HD anti-aliased shadows & reflections</div>
+                    </div>
+                    <button id="btn-gfx-mode" onclick="Game.toggleGraphics()" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-bold text-cyan-300">
+                        Ultra HD (2x AA)
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button onclick="SaveSystem.save(true)" class="bg-sky-600 hover:bg-sky-500 text-white font-semibold py-2.5 rounded-xl text-xs">
+                        <i class="fa-solid fa-floppy-disk mr-1.5"></i>Save World Now
+                    </button>
+                    <button onclick="SaveSystem.resetWorld()" class="bg-rose-900/80 hover:bg-rose-800 text-rose-200 font-semibold py-2.5 rounded-xl text-xs border border-rose-700/50">
+                        <i class="fa-solid fa-rotate-right mr-1.5"></i>New World
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OFFLINE EARNINGS MODAL -->
+    <div id="offline-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl w-full max-w-md p-6 text-center border border-emerald-500/40">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <h2 class="font-display font-bold text-2xl text-white">Welcome Back, Mayor!</h2>
+            <p id="offline-duration" class="text-xs text-slate-400 mt-1">Your world continued operating while you were away.</p>
+            <div class="bg-slate-900/90 rounded-2xl p-4 my-4 border border-slate-800 space-y-2">
+                <div class="flex justify-between text-sm">
+                    <span class="text-slate-400">Net Tax & Trade Revenue:</span>
+                    <span id="offline-money" class="font-bold text-amber-400">+$0</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-slate-400">Materials & Goods Produced:</span>
+                    <span id="offline-goods" class="font-bold text-emerald-400">+0</span>
+                </div>
+            </div>
+            <button onclick="UI.toggleModal('offline-modal')" class="w-full bg-gradient-to-r from-emerald-500 to-cyan-600 text-slate-950 font-bold py-3 rounded-xl text-sm shadow-lg">
+                Collect & Resume
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * PROJECT EVERGROW HD - SMOOTH ANTI-ALIASED 3D ENGINE
+         * Upgrades over v1:
+         * - Supersampled Retina PixelRatio & ACESFilmic Tone Mapping
+         * - Procedural High-Resolution Canvas Textures (Mipmapped & Anisotropic)
+         * - Smooth Beveled Geometry & High-Segment Curved Architecture (No jagged edges)
+         * - Exponential Damping / Inertia on Camera Pan, Zoom, and Orbit Rotation
+         * - 2048x2048 PCFSoftShadowMap with tuned bias to eliminate shadow aliasing
+         * ============================================================================
+         */
+
+        const BUILDINGS = {
+            road: {
+                id: 'road', name: 'Paved Road', category: 'infra', cost: 25, upkeep: 1,
+                icon: 'fa-road', color: '#475569', unlockTech: null,
+                desc: 'Smooth asphalt avenue with curbs and lane markings for citizens and vehicles.'
+            },
+            wind_turbine: {
+                id: 'wind_turbine', name: 'Wind Turbine', category: 'infra', cost: 200, upkeep: 8,
+                powerGen: 25, icon: 'fa-fan', color: '#38bdf8', unlockTech: null,
+                desc: 'Aerodynamic wind generator (+25 MW) powering homes, factories, and labs.'
+            },
+            solar_plant: {
+                id: 'solar_plant', name: 'Solar Array', category: 'infra', cost: 850, upkeep: 20,
+                powerGen: 90, icon: 'fa-solar-panel', color: '#0284c7', unlockTech: 'clean_grid',
+                desc: 'High-output photovoltaic station generating +90 MW for growing cities.'
+            },
+            homestead: {
+                id: 'homestead', name: 'Homestead', category: 'res', cost: 150, upkeep: 5,
+                popCap: 12, powerReq: 4, taxBase: 14, icon: 'fa-house', color: '#f59e0b', unlockTech: null,
+                desc: 'Modern residential housing. Evolves into multi-story townhouses and villas.'
+            },
+            apartment: {
+                id: 'apartment', name: 'Metro Tower', category: 'res', cost: 750, upkeep: 22,
+                popCap: 55, powerReq: 18, taxBase: 65, icon: 'fa-building', color: '#d97706', unlockTech: 'urban_planning',
+                desc: 'High-density glass & concrete residential tower housing a skilled workforce.'
+            },
+            farm: {
+                id: 'farm', name: 'Agri-Farm', category: 'ind', cost: 220, upkeep: 10,
+                workersReq: 4, powerReq: 3, rawGen: 4.5, icon: 'fa-wheat-awn', color: '#84cc16', unlockTech: null,
+                desc: 'Cultivates lush crops and timber, producing Raw Materials for factories.'
+            },
+            factory: {
+                id: 'factory', name: 'Workshop Factory', category: 'ind', cost: 450, upkeep: 24,
+                workersReq: 8, powerReq: 12, rawIn: 3.0, goodsGen: 2.5, icon: 'fa-industry', color: '#a855f7', unlockTech: null,
+                desc: 'Refines Raw Materials into high-value Manufactured Goods for retail.'
+            },
+            warehouse: {
+                id: 'warehouse', name: 'Logistics Hub', category: 'ind', cost: 400, upkeep: 15,
+                workersReq: 4, powerReq: 6, storageBonus: 250, effBonus: 0.12, icon: 'fa-warehouse', color: '#6366f1', unlockTech: 'logistics_net',
+                desc: 'Expands resource storage capacity (+250) and boosts global factory output by +12%.'
+            },
+            market: {
+                id: 'market', name: 'Corner Market', category: 'com', cost: 320, upkeep: 14,
+                workersReq: 5, powerReq: 6, goodsIn: 2.0, tradeIncome: 48, icon: 'fa-store', color: '#ec4899', unlockTech: null,
+                desc: 'Sells Manufactured Goods to citizens, converting supply into strong tax revenue.'
+            },
+            mall: {
+                id: 'mall', name: 'Grand Plaza', category: 'com', cost: 1200, upkeep: 45,
+                workersReq: 16, powerReq: 25, goodsIn: 6.5, tradeIncome: 185, icon: 'fa-bag-shopping', color: '#db2777', unlockTech: 'consumer_boom',
+                desc: 'Bustling shopping & entertainment complex generating massive commercial income.'
+            },
+            lab: {
+                id: 'lab', name: 'Research Lab', category: 'com', cost: 600, upkeep: 30,
+                workersReq: 8, powerReq: 15, scienceGen: 2.2, icon: 'fa-flask', color: '#818cf8', unlockTech: null,
+                desc: 'Generates Science points to unlock new industries, upgrades, and efficiency techs.'
+            }
+        };
+
+        const TECH_TREE = [
+            { id: 'logistics_net', name: 'Supply Chain Logistics', cost: 35, desc: 'Unlocks Logistics Hubs (+storage & +12% factory efficiency) and boosts truck speed.', unlocked: false },
+            { id: 'urban_planning', name: 'High-Density Zoning', cost: 75, desc: 'Unlocks Metro Towers (55 workforce capacity) and increases residential tax by +15%.', unlocked: false },
+            { id: 'clean_grid', name: 'Photovoltaic Grid', cost: 120, desc: 'Unlocks Solar Arrays (+90 MW) and reduces power plant maintenance by 20%.', unlocked: false },
+            { id: 'consumer_boom', name: 'Commercial Districting', cost: 200, desc: 'Unlocks Grand Plazas and boosts retail profit margins by +20%.', unlocked: false },
+            { id: 'automation_ai', name: 'Automated Robotics', cost: 350, desc: 'Increases all Farm & Factory production output by +35% without extra workers.', unlocked: false },
+            { id: 'evergrow_arcology', name: 'Evergrow Masterplan', cost: 600, desc: 'Global +25% efficiency across all sectors as your civilization enters the Golden Age.', unlocked: false }
+        ];
+
+        const CONTRACTS = [
+            { id: 1, desc: 'Build 3 Roads to start your network', check: (s) => s.countByType('road'), target: 3, rewardMoney: 400, rewardScience: 10 },
+            { id: 2, desc: 'Build 1 Wind Turbine & 2 Homesteads', check: (s) => Math.min(1, s.countByType('wind_turbine')) + Math.min(2, s.countByType('homestead')), target: 3, rewardMoney: 650, rewardScience: 15 },
+            { id: 3, desc: 'Establish Supply Chain: 1 Farm, 1 Factory, 1 Market', check: (s) => Math.min(1, s.countByType('farm')) + Math.min(1, s.countByType('factory')) + Math.min(1, s.countByType('market')), target: 3, rewardMoney: 1100, rewardScience: 25 },
+            { id: 4, desc: 'Build a Research Lab & reach 40 Population', check: (s) => (s.countByType('lab') >= 1 ? 20 : 0) + Math.min(20, Math.floor(s.pop / 2)), target: 40, rewardMoney: 1800, rewardScience: 45 },
+            { id: 5, desc: 'Upgrade any 3 Buildings to Level 2+', check: (s) => s.countUpgraded(2), target: 3, rewardMoney: 2500, rewardScience: 60 },
+            { id: 6, desc: 'Expand Territory at least once', check: (s) => s.expansions, target: 1, rewardMoney: 4000, rewardScience: 100 },
+            { id: 7, desc: 'Reach 150 Citizens in your thriving world', check: (s) => Math.min(150, s.pop), target: 150, rewardMoney: 7500, rewardScience: 180 }
+        ];
+
+        const State = {
+            money: 2200,
+            raw: 25,
+            goods: 5,
+            science: 10,
+            pop: 0,
+            workersUsed: 0,
+            powerGen: 0,
+            powerUsed: 0,
+            storageCap: 150,
+            netIncome: 0,
+            gridRadius: 6,
+            expansions: 0,
+            day: 1,
+            timeOfDay: 8.0,
+            weather: 'clear',
+            weatherTimer: 90,
+            simSpeed: 1,
+            highGfx: true,
+            contractIndex: 0,
+            tiles: {},
+
+            countByType(type) {
+                let c = 0;
+                for (const k in this.tiles) if (this.tiles[k].building && this.tiles[k].building.type === type) c++;
+                return c;
+            },
+            countUpgraded(minLvl) {
+                let c = 0;
+                for (const k in this.tiles) if (this.tiles[k].building && this.tiles[k].building.level >= minLvl) c++;
+                return c;
+            },
+            hasTech(id) {
+                const t = TECH_TREE.find(x => x.id === id);
+                return t ? t.unlocked : false;
+            }
+        };
+
+        // --- PROCEDURAL SMOOTH TEXTURE GENERATOR (ELIMINATES PIXELATION) ---
+        function createProceduralTexture(type, maxAniso) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            if (type === 'grass1' || type === 'grass2') {
+                const base = type === 'grass1' ? '#439a55' : '#3a8b4b';
+                const highlight = type === 'grass1' ? '#4eb062' : '#439c56';
+                ctx.fillStyle = base;
+                ctx.fillRect(0, 0, 512, 512);
+
+                // Soft organic micro-gradient patches for velvet smoothness
+                for (let i = 0; i < 180; i++) {
+                    const x = Math.random() * 512;
+                    const y = Math.random() * 512;
+                    const r = 18 + Math.random() * 35;
+                    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+                    grad.addColorStop(0, highlight);
+                    grad.addColorStop(1, 'rgba(67, 154, 85, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(x, y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (type === 'water') {
+                const grad = ctx.createLinearGradient(0, 0, 512, 512);
+                grad.addColorStop(0, '#0284c7');
+                grad.addColorStop(0.5, '#0ea5e9');
+                grad.addColorStop(1, '#38bdf8');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 512, 512);
+
+                ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+                ctx.lineWidth = 4;
+                for (let y = 32; y < 512; y += 64) {
+                    ctx.beginPath();
+                    for (let x = 0; x <= 512; x += 32) {
+                        const wy = y + Math.sin((x / 512) * Math.PI * 4) * 8;
+                        if (x === 0) ctx.moveTo(x, wy);
+                        else ctx.lineTo(x, wy);
+                    }
+                    ctx.stroke();
+                }
+            } else if (type === 'road') {
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(0, 0, 512, 512);
+                // Smooth asphalt grain
+                for (let i = 0; i < 600; i++) {
+                    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)';
+                    ctx.beginPath();
+                    ctx.arc(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                // Crisp lane edge lines
+                ctx.fillStyle = 'rgba(248, 250, 252, 0.28)';
+                ctx.fillRect(24, 0, 12, 512);
+                ctx.fillRect(476, 0, 12, 512);
+            } else if (type === 'wall') {
+                const grad = ctx.createLinearGradient(0, 0, 0, 512);
+                grad.addColorStop(0, '#ffffff');
+                grad.addColorStop(1, '#e2e8f0');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 512, 512);
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.anisotropy = maxAniso;
+            tex.minFilter = THREE.LinearMipmapLinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            tex.generateMipmaps = true;
+            return tex;
+        }
+
+        // --- SMOOTH ROUNDED GEOMETRY HELPER ---
+        function createSmoothBoxGeometry(w, h, d, radius = 0.08, smoothness = 3) {
+            const shape = new THREE.Shape();
+            const eps = 0.00001;
+            const r = Math.min(radius, w * 0.45, d * 0.45) - eps;
+            shape.absarc(eps, eps, eps, -Math.PI / 2, -Math.PI, true);
+            shape.absarc(eps, d - r * 2, eps, Math.PI, Math.PI / 2, true);
+            shape.absarc(w - r * 2, d - r * 2, eps, Math.PI / 2, 0, true);
+            shape.absarc(w - r * 2, eps, eps, 0, -Math.PI / 2, true);
+
+            const geometry = new THREE.ExtrudeGeometry(shape, {
+                depth: Math.max(0.01, h - r * 2),
+                bevelEnabled: true,
+                bevelSegments: smoothness,
+                steps: 1,
+                bevelSize: r,
+                bevelThickness: r,
+                curveSegments: smoothness
+            });
+            geometry.center();
+            geometry.rotateX(Math.PI / 2);
+            geometry.computeVertexNormals();
+            return geometry;
+        }
+
+        // --- THREE.JS SCENE & ANTI-ALIASED RENDERER ---
+        let scene, camera, renderer, sunLight, hemiLight, ambientLight;
+        let terrainGroup, buildingGroup, livingGroup, previewGroup, weatherSystem;
+        let raycaster = new THREE.Raycaster();
+        let pointer = new THREE.Vector2();
+        const TILE_SIZE = 2.0;
+
+        let Mats = {};
+        let SharedGeos = {};
+        const animatedRotors = [];
+        const waterMeshes = [];
+
+        function initThree() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x87ceeb);
+            scene.fog = new THREE.FogExp2(0x87ceeb, 0.011);
+
+            camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.5, 250);
+            
+            renderer = new THREE.WebGLRenderer({
+                antialias: true,
+                powerPreference: 'high-performance',
+                stencil: false
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            // Supersampled crisp pixel ratio (up to 2.5x on Retina/OLED screens)
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.08;
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            container.appendChild(renderer.domElement);
+
+            const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+            // Smooth PBR Materials with Mipmapped Textures
+            Mats = {
+                grass1: new THREE.MeshStandardMaterial({ map: createProceduralTexture('grass1', maxAniso), roughness: 0.78, metalness: 0.02 }),
+                grass2: new THREE.MeshStandardMaterial({ map: createProceduralTexture('grass2', maxAniso), roughness: 0.78, metalness: 0.02 }),
+                water: new THREE.MeshPhysicalMaterial({
+                    map: createProceduralTexture('water', maxAniso),
+                    color: 0x38bdf8,
+                    roughness: 0.12,
+                    metalness: 0.1,
+                    clearcoat: 0.85,
+                    clearcoatRoughness: 0.1
+                }),
+                sand: new THREE.MeshStandardMaterial({ color: 0xe6d29c, roughness: 0.85 }),
+                road: new THREE.MeshStandardMaterial({ map: createProceduralTexture('road', maxAniso), roughness: 0.65 }),
+                roadLine: new THREE.MeshBasicMaterial({ color: 0xfde047 }),
+                wood: new THREE.MeshStandardMaterial({ color: 0x854d0e, roughness: 0.75 }),
+                foliage: new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.68 }),
+                foliageLight: new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.65 }),
+                wallCream: new THREE.MeshStandardMaterial({ map: createProceduralTexture('wall', maxAniso), roughness: 0.45 }),
+                wallBrick: new THREE.MeshStandardMaterial({ color: 0xc25912, roughness: 0.65 }),
+                roofRed: new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.52 }),
+                roofBlue: new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.5 }),
+                metal: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.28, metalness: 0.65 }),
+                glass: new THREE.MeshPhysicalMaterial({
+                    color: 0x38bdf8,
+                    roughness: 0.08,
+                    metalness: 0.2,
+                    clearcoat: 1.0,
+                    emissive: 0x0284c7,
+                    emissiveIntensity: 0.28
+                }),
+                previewValid: new THREE.MeshStandardMaterial({ color: 0x10b981, transparent: true, opacity: 0.6, roughness: 0.3 }),
+                previewInvalid: new THREE.MeshStandardMaterial({ color: 0xef4444, transparent: true, opacity: 0.6, roughness: 0.3 })
+            };
+
+            // Pre-build smooth beveled tile geometries for instant rendering
+            SharedGeos = {
+                tile: createSmoothBoxGeometry(TILE_SIZE * 0.99, 0.42, TILE_SIZE * 0.99, 0.07, 3),
+                water: createSmoothBoxGeometry(TILE_SIZE * 0.995, 0.30, TILE_SIZE * 0.995, 0.04, 2),
+                roadSlab: createSmoothBoxGeometry(TILE_SIZE * 0.985, 0.08, TILE_SIZE * 0.985, 0.025, 2)
+            };
+
+            // Three-Point Studio + Sky Lighting
+            hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x334155, 0.72);
+            scene.add(hemiLight);
+
+            ambientLight = new THREE.AmbientLight(0x475569, 0.28);
+            scene.add(ambientLight);
+
+            sunLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+            sunLight.position.set(28, 46, 22);
+            sunLight.castShadow = true;
+            sunLight.shadow.mapSize.width = 2048;
+            sunLight.shadow.mapSize.height = 2048;
+            const d = 34;
+            sunLight.shadow.camera.left = -d;
+            sunLight.shadow.camera.right = d;
+            sunLight.shadow.camera.top = d;
+            sunLight.shadow.camera.bottom = -d;
+            sunLight.shadow.bias = -0.0005;
+            sunLight.shadow.normalBias = 0.02;
+            scene.add(sunLight);
+
+            terrainGroup = new THREE.Group();
+            buildingGroup = new THREE.Group();
+            livingGroup = new THREE.Group();
+            previewGroup = new THREE.Group();
+
+            scene.add(terrainGroup);
+            scene.add(buildingGroup);
+            scene.add(livingGroup);
+            scene.add(previewGroup);
+
+            initWeatherParticles();
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function generateTerrainTile(x, z) {
+            const key = `${x},${z}`;
+            if (State.tiles[key]) return State.tiles[key];
+
+            const distFromCenter = Math.max(Math.abs(x), Math.abs(z));
+            let terrain = 'grass';
+            if ((x === 4 && z >= -3 && z <= 4) || (x === 5 && z >= 2 && z <= 5)) {
+                terrain = 'water';
+            } else if (Math.abs(x - 4) === 1 && z >= -3 && z <= 4 && Math.random() < 0.35) {
+                terrain = 'sand';
+            }
+
+            const hasTree = terrain === 'grass' && distFromCenter >= 2 && Math.random() < 0.24;
+
+            State.tiles[key] = { x, z, terrain, hasTree, building: null };
+            return State.tiles[key];
+        }
+
+        function rebuildWorldMeshes() {
+            while (terrainGroup.children.length > 0) terrainGroup.remove(terrainGroup.children[0]);
+            while (buildingGroup.children.length > 0) buildingGroup.remove(buildingGroup.children[0]);
+            animatedRotors.length = 0;
+            waterMeshes.length = 0;
+
+            const r = State.gridRadius;
+
+            // Smooth beveled earth plinth underneath the island
+            const baseSize = r * 2 * TILE_SIZE + 0.5;
+            const baseGeo = createSmoothBoxGeometry(baseSize, 1.4, baseSize, 0.18, 4);
+            const baseMat = new THREE.MeshStandardMaterial({ color: 0x452714, roughness: 0.88 });
+            const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+            baseMesh.position.set(-TILE_SIZE * 0.5, -0.88, -TILE_SIZE * 0.5);
+            terrainGroup.add(baseMesh);
+
+            for (let x = -r; x < r; x++) {
+                for (let z = -r; z < r; z++) {
+                    const tile = generateTerrainTile(x, z);
+                    const wx = x * TILE_SIZE;
+                    const wz = z * TILE_SIZE;
+
+                    let mesh;
+                    if (tile.terrain === 'water') {
+                        mesh = new THREE.Mesh(SharedGeos.water, Mats.water);
+                        mesh.position.set(wx, -0.05, wz);
+                        waterMeshes.push(mesh);
+                    } else if (tile.terrain === 'sand') {
+                        mesh = new THREE.Mesh(SharedGeos.tile, Mats.sand);
+                        mesh.position.set(wx, 0, wz);
+                    } else {
+                        const isChecker = (Math.abs(x + z) % 2 === 0);
+                        mesh = new THREE.Mesh(SharedGeos.tile, isChecker ? Mats.grass1 : Mats.grass2);
+                        mesh.position.set(wx, 0, wz);
+                    }
+                    mesh.receiveShadow = true;
+                    mesh.userData = { gridX: x, gridZ: z };
+                    terrainGroup.add(mesh);
+
+                    if (tile.hasTree && !tile.building) {
+                        const tree = createTreeMesh(x * 13 + z * 7);
+                        tree.position.set(wx, 0.21, wz);
+                        terrainGroup.add(tree);
+                    }
+
+                    if (tile.building) {
+                        const bMesh = createBuildingMesh(tile.building.type, tile.building.level, tile.building.rot || 0);
+                        bMesh.position.set(wx, 0.21, wz);
+                        bMesh.userData = { gridX: x, gridZ: z };
+                        buildingGroup.add(bMesh);
+                    }
+                }
+            }
+        }
+
+        // Lush, smooth spherical foliage clusters instead of low-poly cones
+        function createTreeMesh(seed) {
+            const g = new THREE.Group();
+            const scale = 0.82 + (Math.abs(seed) % 5) * 0.09;
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 0.52, 16), Mats.wood);
+            trunk.position.y = 0.26;
+            trunk.castShadow = true;
+            g.add(trunk);
+
+            const crown1 = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 16), Mats.foliage);
+            crown1.position.set(0, 0.72, 0);
+            crown1.scale.set(1, 0.88, 1);
+            crown1.castShadow = true;
+            g.add(crown1);
+
+            const crown2 = new THREE.Mesh(new THREE.SphereGeometry(0.30, 18, 14), Mats.foliageLight);
+            crown2.position.set(0.14, 0.98, 0.1);
+            crown2.castShadow = true;
+            g.add(crown2);
+
+            g.scale.setScalar(scale);
+            return g;
+        }
+
+        // High-Segment, Smoothly Beveled 3D Buildings
+        function createBuildingMesh(type, level = 1, rot = 0) {
+            const g = new THREE.Group();
+            g.rotation.y = (rot * Math.PI) / 2;
+
+            if (type === 'road') {
+                const slab = new THREE.Mesh(SharedGeos.roadSlab, Mats.road);
+                slab.position.y = 0.04;
+                slab.receiveShadow = true;
+                g.add(slab);
+
+                const stripe = new THREE.Mesh(createSmoothBoxGeometry(0.46, 0.09, 0.07, 0.015, 2), Mats.roadLine);
+                stripe.position.y = 0.045;
+                g.add(stripe);
+                return g;
+            }
+
+            if (type === 'wind_turbine') {
+                const base = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.36, 0.2, 24), Mats.metal);
+                base.position.y = 0.1;
+                g.add(base);
+
+                const towerH = 1.85 + (level - 1) * 0.35;
+                const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.155, towerH, 24), Mats.wallCream);
+                tower.position.y = towerH / 2 + 0.1;
+                tower.castShadow = true;
+                g.add(tower);
+
+                const hub = new THREE.Group();
+                hub.position.set(0, towerH + 0.1, 0.12);
+                const nose = new THREE.Mesh(new THREE.SphereGeometry(0.12, 18, 18), Mats.metal);
+                hub.add(nose);
+
+                for (let i = 0; i < 3; i++) {
+                    const bladePivot = new THREE.Group();
+                    bladePivot.rotation.z = (i * Math.PI * 2) / 3;
+                    const blade = new THREE.Mesh(createSmoothBoxGeometry(0.08, 0.78 + level * 0.1, 0.025, 0.01, 2), Mats.wallCream);
+                    blade.position.y = 0.42;
+                    bladePivot.add(blade);
+                    hub.add(bladePivot);
+                }
+                g.add(hub);
+                animatedRotors.push(hub);
+                return g;
+            }
+
+            if (type === 'solar_plant') {
+                const frame = new THREE.Mesh(createSmoothBoxGeometry(1.62, 0.12, 1.62, 0.03, 2), Mats.metal);
+                frame.position.y = 0.06;
+                g.add(frame);
+
+                for (let row = -0.45; row <= 0.45; row += 0.45) {
+                    const panel = new THREE.Mesh(createSmoothBoxGeometry(1.42, 0.06, 0.34, 0.015, 2), Mats.glass);
+                    panel.position.set(0, 0.32, row);
+                    panel.rotation.x = 0.45;
+                    panel.castShadow = true;
+                    g.add(panel);
+                }
+                return g;
+            }
+
+            if (type === 'homestead') {
+                const floors = Math.min(level, 4);
+                const h = 0.56 * floors;
+                const body = new THREE.Mesh(createSmoothBoxGeometry(1.22, h, 1.12, 0.06, 3), level >= 2 ? Mats.wallCream : Mats.wallBrick);
+                body.position.y = h / 2;
+                body.castShadow = true;
+                body.receiveShadow = true;
+                g.add(body);
+
+                const roof = new THREE.Mesh(new THREE.ConeGeometry(0.94, 0.55, 4), level >= 3 ? Mats.roofBlue : Mats.roofRed);
+                roof.position.y = h + 0.26;
+                roof.rotation.y = Math.PI / 4;
+                roof.castShadow = true;
+                g.add(roof);
+
+                const win = new THREE.Mesh(createSmoothBoxGeometry(1.25, 0.18, 0.26, 0.02, 2), Mats.glass);
+                win.position.set(0, 0.32, 0.2);
+                g.add(win);
+                return g;
+            }
+
+            if (type === 'apartment') {
+                const floors = 2 + level;
+                const h = 0.56 * floors;
+                const tower = new THREE.Mesh(createSmoothBoxGeometry(1.36, h, 1.36, 0.08, 3), Mats.wallCream);
+                tower.position.y = h / 2;
+                tower.castShadow = true;
+                g.add(tower);
+
+                for (let f = 1; f < floors; f++) {
+                    const band = new THREE.Mesh(createSmoothBoxGeometry(1.40, 0.14, 1.40, 0.03, 2), Mats.glass);
+                    band.position.y = f * 0.56;
+                    g.add(band);
+                }
+                const helipad = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.08, 28), Mats.metal);
+                helipad.position.y = h + 0.04;
+                g.add(helipad);
+                return g;
+            }
+
+            if (type === 'farm') {
+                const barn = new THREE.Mesh(createSmoothBoxGeometry(0.66, 0.66, 0.82, 0.05, 3), Mats.roofRed);
+                barn.position.set(-0.42, 0.33, -0.35);
+                barn.castShadow = true;
+                g.add(barn);
+
+                const silo = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.95 + level * 0.15, 24), Mats.metal);
+                silo.position.set(-0.45, 0.48, 0.35);
+                silo.castShadow = true;
+                g.add(silo);
+
+                const siloDome = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), Mats.metal);
+                siloDome.position.set(-0.45, 0.95 + level * 0.15, 0.35);
+                g.add(siloDome);
+
+                const cropMat = new THREE.MeshStandardMaterial({ color: level >= 2 ? 0xeab308 : 0x84cc16, roughness: 0.7 });
+                for (let r = -0.5; r <= 0.5; r += 0.33) {
+                    const row = new THREE.Mesh(createSmoothBoxGeometry(0.76, 0.15, 0.19, 0.04, 2), cropMat);
+                    row.position.set(0.38, 0.075, r);
+                    g.add(row);
+                }
+                return g;
+            }
+
+            if (type === 'factory') {
+                const hallH = 0.85 + level * 0.15;
+                const hall = new THREE.Mesh(createSmoothBoxGeometry(1.46, hallH, 1.26, 0.07, 3), Mats.metal);
+                hall.position.y = hallH / 2;
+                hall.castShadow = true;
+                g.add(hall);
+
+                const stackCount = Math.min(level, 3);
+                for (let i = 0; i < stackCount; i++) {
+                    const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 1.45 + level * 0.2, 20), Mats.wallBrick);
+                    stack.position.set(-0.4 + i * 0.4, 0.8, -0.35);
+                    stack.castShadow = true;
+                    g.add(stack);
+                }
+                return g;
+            }
+
+            if (type === 'warehouse') {
+                const depot = new THREE.Mesh(createSmoothBoxGeometry(1.56, 0.76 + level * 0.1, 1.46, 0.07, 3), Mats.roofBlue);
+                depot.position.y = 0.4;
+                depot.castShadow = true;
+                g.add(depot);
+
+                const cargo = new THREE.Mesh(createSmoothBoxGeometry(0.36, 0.36, 0.36, 0.04, 2), Mats.roofRed);
+                cargo.position.set(0.55, 0.18, 0.78);
+                g.add(cargo);
+                return g;
+            }
+
+            if (type === 'market' || type === 'mall') {
+                const isMall = type === 'mall';
+                const w = isMall ? 1.65 : 1.32;
+                const h = isMall ? 1.1 + level * 0.2 : 0.72 + level * 0.15;
+                const shop = new THREE.Mesh(createSmoothBoxGeometry(w, h, w * 0.9, 0.07, 3), Mats.wallCream);
+                shop.position.y = h / 2;
+                shop.castShadow = true;
+                g.add(shop);
+
+                const awning = new THREE.Mesh(createSmoothBoxGeometry(w + 0.1, 0.16, 0.36, 0.04, 2), isMall ? Mats.roofBlue : Mats.roofRed);
+                awning.position.set(0, 0.42, (w * 0.9) / 2 + 0.1);
+                g.add(awning);
+
+                const sign = new THREE.Mesh(createSmoothBoxGeometry(0.72, 0.26, 0.14, 0.03, 2), Mats.glass);
+                sign.position.set(0, h + 0.13, 0);
+                g.add(sign);
+                return g;
+            }
+
+            if (type === 'lab') {
+                const base = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.78, 0.65, 32), Mats.wallCream);
+                base.position.y = 0.325;
+                base.castShadow = true;
+                g.add(base);
+
+                const dome = new THREE.Mesh(new THREE.SphereGeometry(0.58, 32, 24, 0, Math.PI * 2, 0, Math.PI / 2), Mats.glass);
+                dome.position.y = 0.65;
+                g.add(dome);
+                return g;
+            }
+
+            return g;
+        }
+
+        // --- LIVING WORLD AGENTS (SMOOTH CURVED MODELS) ---
+        const agents = [];
+
+        function syncLivingWorld() {
+            const roadTiles = [];
+            for (const k in State.tiles) {
+                if (State.tiles[k].building && State.tiles[k].building.type === 'road') roadTiles.push(State.tiles[k]);
+            }
+
+            const desiredVehicles = Math.min(18, Math.floor(roadTiles.length / 2));
+            const desiredCitizens = Math.min(25, Math.floor(State.pop / 5));
+            const totalDesired = desiredVehicles + desiredCitizens;
+
+            while (agents.length > totalDesired) {
+                const rem = agents.pop();
+                livingGroup.remove(rem.mesh);
+            }
+
+            while (agents.length < totalDesired && roadTiles.length > 0) {
+                const isVehicle = agents.filter(a => a.kind === 'vehicle').length < desiredVehicles;
+                const startTile = roadTiles[Math.floor(Math.random() * roadTiles.length)];
+                const mesh = isVehicle ? createVehicleMesh() : createCitizenMesh();
+                mesh.position.set(startTile.x * TILE_SIZE, 0.25, startTile.z * TILE_SIZE);
+                livingGroup.add(mesh);
+
+                agents.push({
+                    kind: isVehicle ? 'vehicle' : 'citizen',
+                    mesh,
+                    gx: startTile.x,
+                    gz: startTile.z,
+                    tx: startTile.x,
+                    tz: startTile.z,
+                    progress: 1,
+                    speed: isVehicle ? 1.6 + Math.random() * 0.6 : 0.75 + Math.random() * 0.35
+                });
+            }
+        }
+
+        function createVehicleMesh() {
+            const g = new THREE.Group();
+            const colors = [0xef4444, 0x3b82f6, 0xf59e0b, 0x10b981, 0xf8fafc];
+            const mat = new THREE.MeshStandardMaterial({ color: colors[Math.floor(Math.random() * colors.length)], roughness: 0.3, metalness: 0.2 });
+            const chassis = new THREE.Mesh(createSmoothBoxGeometry(0.28, 0.16, 0.46, 0.04, 2), mat);
+            chassis.position.y = 0.08;
+            chassis.castShadow = true;
+            g.add(chassis);
+
+            const cabin = new THREE.Mesh(createSmoothBoxGeometry(0.24, 0.12, 0.24, 0.03, 2), Mats.glass);
+            cabin.position.set(0, 0.2, -0.02);
+            g.add(cabin);
+            return g;
+        }
+
+        function createCitizenMesh() {
+            const g = new THREE.Group();
+            const colors = [0x38bdf8, 0xf472b6, 0xa78bfa, 0xfbbf24, 0x34d399];
+            const mat = new THREE.MeshStandardMaterial({ color: colors[Math.floor(Math.random() * colors.length)], roughness: 0.5 });
+            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.22, 14), mat);
+            body.position.y = 0.11;
+            g.add(body);
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 14), Mats.sand);
+            head.position.y = 0.26;
+            g.add(head);
+            return g;
+        }
+
+        let waterPhase = 0;
+        function updateLivingWorld(dt) {
+            if (State.simSpeed === 0) return;
+            const mult = State.simSpeed;
+
+            // Gentle water shimmer
+            waterPhase += dt * 1.8 * mult;
+            const waterY = -0.05 + Math.sin(waterPhase) * 0.015;
+            for (let i = 0; i < waterMeshes.length; i++) {
+                waterMeshes[i].position.y = waterY;
+            }
+
+            // Smooth rotor spin
+            for (let i = 0; i < animatedRotors.length; i++) {
+                animatedRotors[i].rotation.z -= dt * 2.2 * mult;
+            }
+
+            const dirs = [[1,0], [-1,0], [0,1], [0,-1]];
+            for (let i = 0; i < agents.length; i++) {
+                const a = agents[i];
+                a.progress += dt * a.speed * mult;
+
+                if (a.progress >= 1) {
+                    a.gx = a.tx;
+                    a.gz = a.tz;
+                    a.progress = 0;
+
+                    const validNeighbors = [];
+                    for (const [dx, dz] of dirs) {
+                        const nt = State.tiles[`${a.gx + dx},${a.gz + dz}`];
+                        if (nt && nt.building && nt.building.type === 'road') validNeighbors.push(nt);
+                    }
+
+                    if (validNeighbors.length > 0) {
+                        const next = validNeighbors[Math.floor(Math.random() * validNeighbors.length)];
+                        a.tx = next.x;
+                        a.tz = next.z;
+                        a.mesh.lookAt(a.tx * TILE_SIZE, 0.25, a.tz * TILE_SIZE);
+                    }
+                }
+
+                const curX = (a.gx + (a.tx - a.gx) * a.progress) * TILE_SIZE;
+                const curZ = (a.gz + (a.tz - a.gz) * a.progress) * TILE_SIZE;
+                const laneOffset = a.kind === 'vehicle' ? 0.18 : 0.55;
+                a.mesh.position.set(curX + laneOffset * 0.4, 0.25, curZ + laneOffset * 0.4);
+            }
+
+            updateWeatherParticles(dt * mult);
+        }
+
+        // --- WEATHER & DAY/NIGHT ENGINE ---
+        function initWeatherParticles() {
+            const count = 450;
+            const geo = new THREE.BufferGeometry();
+            const positions = new Float32Array(count * 3);
+            for (let i = 0; i < count * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 45;
+                positions[i + 1] = Math.random() * 20;
+                positions[i + 2] = (Math.random() - 0.5) * 45;
+            }
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const mat = new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.14, transparent: true, opacity: 0.65 });
+            weatherSystem = new THREE.Points(geo, mat);
+            weatherSystem.visible = false;
+            scene.add(weatherSystem);
+        }
+
+        function updateWeatherParticles(dt) {
+            if (!State.highGfx || State.weather !== 'rain') {
+                weatherSystem.visible = false;
+                return;
+            }
+            weatherSystem.visible = true;
+            const pos = weatherSystem.geometry.attributes.position.array;
+            for (let i = 1; i < pos.length; i += 3) {
+                pos[i] -= dt * 16;
+                if (pos[i] < 0) pos[i] = 20;
+            }
+            weatherSystem.geometry.attributes.position.needsUpdate = true;
+        }
+
+        function updateEnvironment(dt) {
+            if (State.simSpeed === 0) return;
+            State.timeOfDay += dt * 0.2 * State.simSpeed;
+            if (State.timeOfDay >= 24) {
+                State.timeOfDay -= 24;
+                State.day++;
+            }
+
+            State.weatherTimer -= dt * State.simSpeed;
+            if (State.weatherTimer <= 0) {
+                const states = ['clear', 'clear', 'golden', 'rain'];
+                State.weather = states[Math.floor(Math.random() * states.length)];
+                State.weatherTimer = 60 + Math.random() * 60;
+                UI.updateWeatherBadge();
+            }
+
+            const angle = ((State.timeOfDay - 6) / 24) * Math.PI * 2;
+            sunLight.position.set(Math.cos(angle) * 35, Math.sin(angle) * 38 + 8, 18);
+
+            const dayFactor = Math.max(0, Math.sin(((State.timeOfDay - 5) / 14) * Math.PI));
+            const skyDay = new THREE.Color(State.weather === 'rain' ? 0x64748b : (State.weather === 'golden' ? 0xfdba74 : 0x7dd3fc));
+            const skyNight = new THREE.Color(0x0f172a);
+            const currentSky = skyNight.clone().lerp(skyDay, dayFactor);
+
+            scene.background.copy(currentSky);
+            scene.fog.color.copy(currentSky);
+            sunLight.intensity = 0.28 + dayFactor * 1.02;
+            hemiLight.intensity = 0.35 + dayFactor * 0.45;
+        }
+
+        // --- ECONOMY & PRODUCTION ENGINE ---
+        function tickEconomy() {
+            if (State.simSpeed === 0) return;
+
+            let popCap = 0, workersReq = 0, powerGen = 0, powerUsed = 0, upkeepTotal = 0, storageBonus = 0, warehouseEff = 0;
+
+            for (const k in State.tiles) {
+                const b = State.tiles[k].building;
+                if (!b) continue;
+                const def = BUILDINGS[b.type];
+                const lvlMult = 1 + (b.level - 1) * 0.35;
+
+                let upkeep = (def.upkeep || 0) * (1 + (b.level - 1) * 0.25);
+                if (b.type === 'solar_plant' && State.hasTech('clean_grid')) upkeep *= 0.8;
+                upkeepTotal += upkeep;
+
+                if (def.powerGen) powerGen += Math.round(def.powerGen * lvlMult);
+                if (def.powerReq) powerUsed += Math.round(def.powerReq * (1 + (b.level - 1) * 0.2));
+                if (def.popCap) popCap += Math.round(def.popCap * lvlMult);
+                if (def.workersReq) workersReq += def.workersReq;
+                if (def.storageBonus) storageBonus += Math.round(def.storageBonus * lvlMult);
+                if (def.effBonus) warehouseEff += def.effBonus;
+            }
+
+            State.powerGen = powerGen;
+            State.powerUsed = powerUsed;
+            State.storageCap = 150 + storageBonus;
+
+            const powerRatio = powerUsed === 0 ? 1 : Math.min(1, powerGen / powerUsed);
+            const targetPop = Math.floor(popCap * (0.5 + 0.5 * powerRatio));
+            if (State.pop < targetPop) State.pop = Math.min(targetPop, State.pop + Math.max(1, Math.ceil((targetPop - State.pop) * 0.25)));
+            else if (State.pop > targetPop) State.pop = Math.max(targetPop, State.pop - 1);
+
+            State.workersUsed = workersReq;
+            const laborRatio = workersReq === 0 ? 1 : Math.min(1, State.pop / workersReq);
+            const globalMult = (1 + Math.min(0.6, warehouseEff)) * (State.hasTech('evergrow_arcology') ? 1.25 : 1.0);
+            const autoMult = State.hasTech('automation_ai') ? 1.35 : 1.0;
+
+            let taxIncome = 0, tradeIncome = 0, rawDelta = 0, goodsDelta = 0, scienceDelta = 0;
+
+            for (const k in State.tiles) {
+                const b = State.tiles[k].building;
+                if (!b) continue;
+                const def = BUILDINGS[b.type];
+                const lvlMult = 1 + (b.level - 1) * 0.4;
+
+                if (def.taxBase) {
+                    const taxTech = State.hasTech('urban_planning') ? 1.15 : 1.0;
+                    const eff = 0.5 + 0.5 * powerRatio;
+                    b.efficiency = Math.round(eff * 100);
+                    taxIncome += def.taxBase * lvlMult * eff * taxTech * globalMult;
+                }
+
+                if (def.rawGen) {
+                    const eff = laborRatio * (0.4 + 0.6 * powerRatio);
+                    b.efficiency = Math.round(eff * 100);
+                    rawDelta += def.rawGen * lvlMult * eff * autoMult * globalMult;
+                }
+
+                if (def.goodsGen) {
+                    const eff = laborRatio * powerRatio;
+                    const req = def.rawIn * lvlMult * eff;
+                    if (State.raw + rawDelta >= req) {
+                        rawDelta -= req;
+                        goodsDelta += def.goodsGen * lvlMult * eff * autoMult * globalMult;
+                        b.efficiency = Math.round(eff * 100);
+                    } else {
+                        b.efficiency = 0;
+                    }
+                }
+
+                if (def.tradeIncome) {
+                    const eff = laborRatio * powerRatio;
+                    const req = def.goodsIn * lvlMult * eff;
+                    const retailTech = State.hasTech('consumer_boom') ? 1.2 : 1.0;
+                    if (State.goods + goodsDelta >= req) {
+                        goodsDelta -= req;
+                        tradeIncome += def.tradeIncome * lvlMult * eff * retailTech * globalMult;
+                        b.efficiency = Math.round(eff * 100);
+                    } else {
+                        tradeIncome += def.tradeIncome * 0.2 * lvlMult * eff;
+                        b.efficiency = Math.round(eff * 35);
+                    }
+                }
+
+                if (def.scienceGen) {
+                    const eff = laborRatio * powerRatio;
+                    b.efficiency = Math.round(eff * 100);
+                    scienceDelta += def.scienceGen * lvlMult * eff * globalMult;
+                }
+            }
+
+            const speedMult = State.simSpeed;
+            State.raw = Math.max(0, Math.min(State.storageCap, State.raw + rawDelta * speedMult));
+            State.goods = Math.max(0, Math.min(State.storageCap, State.goods + goodsDelta * speedMult));
+            State.science += scienceDelta * speedMult;
+
+            const netPerSec = (taxIncome + tradeIncome - upkeepTotal) * speedMult;
+            State.netIncome = netPerSec;
+            State.money = Math.max(0, State.money + netPerSec);
+
+            State.lastLedger = {
+                taxIncome: taxIncome * speedMult,
+                tradeIncome: tradeIncome * speedMult,
+                upkeepTotal: upkeepTotal * speedMult,
+                rawDelta: rawDelta * speedMult,
+                goodsDelta: goodsDelta * speedMult,
+                scienceDelta: scienceDelta * speedMult
+            };
+
+            checkContracts();
+            syncLivingWorld();
+            UI.refreshHUD();
+        }
+
+        function checkContracts() {
+            if (State.contractIndex >= CONTRACTS.length) return;
+            const c = CONTRACTS[State.contractIndex];
+            if (c.check(State) >= c.target) {
+                State.money += c.rewardMoney;
+                State.science += c.rewardScience;
+                UI.toast(`Contract Complete! +$${c.rewardMoney} & +${c.rewardScience} Science`, 'emerald');
+                State.contractIndex++;
+            }
+        }
+
+        // --- SILKY-SMOOTH DAMPED CAMERA RIG ---
+        const CameraRig = {
+            currentTarget: new THREE.Vector3(0, 0, 0),
+            desiredTarget: new THREE.Vector3(0, 0, 0),
+            currentDistance: 24,
+            desiredDistance: 24,
+            currentAzimuth: Math.PI / 4,
+            desiredAzimuth: Math.PI / 4,
+            polar: 0.92,
+            isDragging: false,
+            dragMoved: false,
+            prevPointer: { x: 0, y: 0 },
+            pinchStartDist: 0,
+
+            step(dt) {
+                // Frame-rate independent exponential smoothing for buttery camera glide
+                const smooth = 1 - Math.exp(-12 * dt);
+                this.currentTarget.lerp(this.desiredTarget, smooth);
+                this.currentDistance += (this.desiredDistance - this.currentDistance) * smooth;
+                this.currentAzimuth += (this.desiredAzimuth - this.currentAzimuth) * smooth;
+
+                const x = this.currentTarget.x + this.currentDistance * Math.sin(this.polar) * Math.sin(this.currentAzimuth);
+                const y = this.currentTarget.y + this.currentDistance * Math.cos(this.polar);
+                const z = this.currentTarget.z + this.currentDistance * Math.sin(this.polar) * Math.cos(this.currentAzimuth);
+                camera.position.set(x, y, z);
+                camera.lookAt(this.currentTarget);
+            },
+
+            rotateStep(dir) {
+                this.desiredAzimuth += dir * (Math.PI / 4);
+            },
+
+            reset() {
+                this.desiredTarget.set(0, 0, 0);
+                this.desiredDistance = 24;
+                this.desiredAzimuth = Math.PI / 4;
+            }
+        };
+
+        // --- PLAYER INTERACTION & PLACEMENT ---
+        const Game = {
+            activeTool: null,
+            placementRot: 0,
+            selectedTileKey: null,
+            hoverTile: null,
+
+            setTool(toolId) {
+                this.activeTool = toolId;
+                this.deselectTile();
+                previewGroup.clear();
+
+                const helperBar = document.getElementById('build-helper-bar');
+                if (toolId && toolId !== 'bulldoze') {
+                    helperBar.classList.remove('hidden');
+                    document.getElementById('selected-build-name').textContent = BUILDINGS[toolId].name;
+                } else {
+                    helperBar.classList.add('hidden');
+                }
+                UI.renderDock();
+            },
+
+            rotatePlacement() {
+                this.placementRot = (this.placementRot + 1) % 4;
+                if (this.hoverTile) this.updatePlacementPreview(this.hoverTile.x, this.hoverTile.z);
+            },
+
+            updatePlacementPreview(gx, gz) {
+                previewGroup.clear();
+                if (!this.activeTool || this.activeTool === 'bulldoze') return;
+
+                const tile = State.tiles[`${gx},${gz}`];
+                if (!tile) return;
+
+                const def = BUILDINGS[this.activeTool];
+                const canPlace = tile.terrain !== 'water' && !tile.building && State.money >= def.cost;
+
+                const ghost = createBuildingMesh(this.activeTool, 1, this.placementRot);
+                ghost.traverse(child => {
+                    if (child.isMesh) child.material = canPlace ? Mats.previewValid : Mats.previewInvalid;
+                });
+                ghost.position.set(gx * TILE_SIZE, 0.22, gz * TILE_SIZE);
+                previewGroup.add(ghost);
+            },
+
+            handleTileTap(gx, gz) {
+                const key = `${gx},${gz}`;
+                const tile = State.tiles[key];
+                if (!tile) return;
+
+                if (this.activeTool === 'bulldoze') {
+                    if (tile.building) {
+                        const refund = Math.floor(BUILDINGS[tile.building.type].cost * 0.5);
+                        State.money += refund;
+                        tile.building = null;
+                        rebuildWorldMeshes();
+                        UI.toast(`Demolished structure (+$${refund})`, 'amber');
+                        UI.refreshHUD();
+                    }
+                    return;
+                }
+
+                if (this.activeTool) {
+                    const def = BUILDINGS[this.activeTool];
+                    if (tile.terrain === 'water') {
+                        UI.toast('Cannot build on open water!', 'rose');
+                        return;
+                    }
+                    if (tile.building) {
+                        UI.toast('Tile is already occupied!', 'rose');
+                        return;
+                    }
+                    if (State.money < def.cost) {
+                        UI.toast(`Insufficient funds ($${def.cost} needed)`, 'rose');
+                        return;
+                    }
+
+                    State.money -= def.cost;
+                    tile.hasTree = false;
+                    tile.building = { type: this.activeTool, level: 1, rot: this.placementRot, efficiency: 100 };
+
+                    rebuildWorldMeshes();
+                    this.updatePlacementPreview(gx, gz);
+                    checkContracts();
+                    UI.refreshHUD();
+                    return;
+                }
+
+                if (tile.building) {
+                    this.selectedTileKey = key;
+                    UI.showInspector(tile);
+                } else {
+                    this.deselectTile();
+                }
+            },
+
+            deselectTile() {
+                this.selectedTileKey = null;
+                document.getElementById('inspector-panel').classList.add('hidden');
+            },
+
+            upgradeSelected() {
+                if (!this.selectedTileKey) return;
+                const tile = State.tiles[this.selectedTileKey];
+                if (!tile || !tile.building) return;
+
+                const def = BUILDINGS[tile.building.type];
+                const upgCost = Math.round(def.cost * Math.pow(1.65, tile.building.level));
+
+                if (State.money < upgCost) {
+                    UI.toast(`Need $${upgCost} to upgrade!`, 'rose');
+                    return;
+                }
+
+                State.money -= upgCost;
+                tile.building.level++;
+                rebuildWorldMeshes();
+                UI.showInspector(tile);
+                UI.toast(`${def.name} upgraded to Level ${tile.building.level}!`, 'emerald');
+                UI.refreshHUD();
+            },
+
+            demolishSelected() {
+                if (!this.selectedTileKey) return;
+                const tile = State.tiles[this.selectedTileKey];
+                if (!tile || !tile.building) return;
+
+                const refund = Math.floor(BUILDINGS[tile.building.type].cost * 0.5);
+                State.money += refund;
+                tile.building = null;
+                this.deselectTile();
+                rebuildWorldMeshes();
+                UI.toast(`Structure demolished (+$${refund})`, 'amber');
+                UI.refreshHUD();
+            },
+
+            unlockTech(techId) {
+                const tech = TECH_TREE.find(t => t.id === techId);
+                if (!tech || tech.unlocked) return;
+                if (State.science < tech.cost) {
+                    UI.toast(`Need ${tech.cost} Science points!`, 'rose');
+                    return;
+                }
+                State.science -= tech.cost;
+                tech.unlocked = true;
+                UI.toast(`Researched: ${tech.name}!`, 'indigo');
+                UI.renderResearchModal();
+                UI.renderDock();
+                UI.refreshHUD();
+            },
+
+            expandTerritory() {
+                const cost = 3000 * Math.pow(2, State.expansions);
+                if (State.money < cost) {
+                    UI.toast(`Need $${cost.toLocaleString()} to expand territory!`, 'rose');
+                    return;
+                }
+                State.money -= cost;
+                State.expansions++;
+                State.gridRadius += 2;
+                rebuildWorldMeshes();
+                UI.renderTerritoryModal();
+                UI.toast(`Territory expanded to ${State.gridRadius * 2}×${State.gridRadius * 2}!`, 'emerald');
+                UI.refreshHUD();
+            },
+
+            cycleSpeed() {
+                const next = { 1: 2, 2: 0, 0: 1 };
+                State.simSpeed = next[State.simSpeed];
+                const btn = document.getElementById('btn-speed');
+                if (State.simSpeed === 0) btn.innerHTML = '<i class="fa-solid fa-pause"></i><span>Paused</span>';
+                else if (State.simSpeed === 1) btn.innerHTML = '<i class="fa-solid fa-play"></i><span>1x</span>';
+                else btn.innerHTML = '<i class="fa-solid fa-forward"></i><span>2x</span>';
+            },
+
+            toggleGraphics() {
+                State.highGfx = !State.highGfx;
+                renderer.shadowMap.enabled = State.highGfx;
+                renderer.setPixelRatio(State.highGfx ? Math.min(window.devicePixelRatio || 1, 2.5) : 1.0);
+                const btn = document.getElementById('btn-gfx-mode');
+                btn.textContent = State.highGfx ? 'Ultra HD (2x AA)' : 'Battery Saver';
+            }
+        };
+
+        // --- INPUT LISTENERS ---
+        function setupControls() {
+            const dom = renderer.domElement;
+
+            function getGridHit(clientX, clientY) {
+                pointer.x = (clientX / window.innerWidth) * 2 - 1;
+                pointer.y = -(clientY / window.innerHeight) * 2 + 1;
+                raycaster.setFromCamera(pointer, camera);
+
+                const intersects = raycaster.intersectObjects(terrainGroup.children, false);
+                for (let i = 0; i < intersects.length; i++) {
+                    const ud = intersects[i].object.userData;
+                    if (ud && typeof ud.gridX === 'number') return { x: ud.gridX, z: ud.gridZ };
+                }
+                return null;
+            }
+
+            dom.addEventListener('pointerdown', (e) => {
+                CameraRig.isDragging = true;
+                CameraRig.dragMoved = false;
+                CameraRig.prevPointer = { x: e.clientX, y: e.clientY };
+            });
+
+            dom.addEventListener('pointermove', (e) => {
+                const hit = getGridHit(e.clientX, e.clientY);
+                if (hit && (!Game.hoverTile || Game.hoverTile.x !== hit.x || Game.hoverTile.z !== hit.z)) {
+                    Game.hoverTile = hit;
+                    Game.updatePlacementPreview(hit.x, hit.z);
+                }
+
+                if (!CameraRig.isDragging) return;
+                const dx = e.clientX - CameraRig.prevPointer.x;
+                const dy = e.clientY - CameraRig.prevPointer.y;
+                if (Math.hypot(dx, dy) > 6) CameraRig.dragMoved = true;
+
+                if (CameraRig.dragMoved) {
+                    const panSpeed = 0.03 * (CameraRig.desiredDistance / 20);
+                    const sin = Math.sin(CameraRig.desiredAzimuth);
+                    const cos = Math.cos(CameraRig.desiredAzimuth);
+
+                    CameraRig.desiredTarget.x -= (dx * cos + dy * sin) * panSpeed;
+                    CameraRig.desiredTarget.z -= (-dx * sin + dy * cos) * panSpeed;
+
+                    const limit = State.gridRadius * TILE_SIZE;
+                    CameraRig.desiredTarget.x = Math.max(-limit, Math.min(limit, CameraRig.desiredTarget.x));
+                    CameraRig.desiredTarget.z = Math.max(-limit, Math.min(limit, CameraRig.desiredTarget.z));
+                }
+
+                CameraRig.prevPointer = { x: e.clientX, y: e.clientY };
+            });
+
+            dom.addEventListener('pointerup', (e) => {
+                if (!CameraRig.dragMoved) {
+                    const hit = getGridHit(e.clientX, e.clientY);
+                    if (hit) Game.handleTileTap(hit.x, hit.z);
+                }
+                CameraRig.isDragging = false;
+            });
+
+            dom.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                CameraRig.desiredDistance = Math.max(9, Math.min(55, CameraRig.desiredDistance + e.deltaY * 0.02));
+            }, { passive: false });
+
+            dom.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 2) {
+                    CameraRig.pinchStartDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                }
+            }, { passive: true });
+
+            dom.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 2) {
+                    const dist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    const delta = CameraRig.pinchStartDist - dist;
+                    CameraRig.desiredDistance = Math.max(9, Math.min(55, CameraRig.desiredDistance + delta * 0.05));
+                    CameraRig.pinchStartDist = dist;
+                }
+            }, { passive: true });
+        }
+
+        // --- UI CONTROLLER ---
+        const UI = {
+            currentCategory: 'inspect',
+
+            selectCategory(cat) {
+                this.currentCategory = cat;
+                document.querySelectorAll('.cat-tab').forEach(el => el.classList.remove('active'));
+                const tab = document.getElementById(`tab-${cat}`);
+                if (tab) tab.classList.add('active');
+
+                if (cat === 'inspect') Game.setTool(null);
+                else if (cat === 'bulldoze') Game.setTool('bulldoze');
+                this.renderDock();
+            },
+
+            renderDock() {
+                const dock = document.getElementById('building-dock');
+                dock.innerHTML = '';
+
+                if (this.currentCategory === 'inspect') {
+                    dock.innerHTML = `
+                        <div class="px-3 py-2 text-xs text-slate-300 flex items-center gap-3">
+                            <i class="fa-solid fa-circle-info text-sky-400 text-base"></i>
+                            <span><strong>Inspect Mode:</strong> Tap any structure on your island to view efficiency, upgrade levels, or manage production chains. Drag to pan & pinch/scroll to zoom.</span>
+                        </div>`;
+                    return;
+                }
+
+                if (this.currentCategory === 'bulldoze') {
+                    dock.innerHTML = `
+                        <div class="px-3 py-2 text-xs text-rose-200 flex items-center gap-3">
+                            <i class="fa-solid fa-triangle-exclamation text-rose-400 text-base"></i>
+                            <span><strong>Bulldoze Tool Active:</strong> Tap any building or road to demolish it and recover 50% of its construction cost.</span>
+                        </div>`;
+                    return;
+                }
+
+                const items = Object.values(BUILDINGS).filter(b => b.category === this.currentCategory);
+                items.forEach(b => {
+                    const locked = b.unlockTech && !State.hasTech(b.unlockTech);
+                    const isSelected = Game.activeTool === b.id;
+
+                    const btn = document.createElement('button');
+                    btn.className = `glass-btn ${isSelected ? 'active' : ''} rounded-xl p-2.5 flex items-center gap-2.5 shrink-0 text-left min-w-[155px] ${locked ? 'opacity-50' : ''}`;
+                    btn.onclick = () => {
+                        if (locked) {
+                            const techObj = TECH_TREE.find(t => t.id === b.unlockTech);
+                            UI.toast(`Requires Research: ${techObj ? techObj.name : b.unlockTech}`, 'indigo');
+                            return;
+                        }
+                        Game.setTool(b.id);
+                    };
+
+                    btn.innerHTML = `
+                        <div class="w-9 h-9 rounded-lg flex items-center justify-center text-white shadow-inner" style="background:${b.color}">
+                            <i class="fa-solid ${locked ? 'fa-lock' : b.icon}"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-xs text-white leading-tight">${b.name}</div>
+                            <div class="text-[11px] font-semibold ${locked ? 'text-indigo-300' : 'text-amber-300'}">
+                                ${locked ? 'Locked (Tech)' : '$' + b.cost}
+                            </div>
+                        </div>
+                    `;
+                    dock.appendChild(btn);
+                });
+            },
+
+            showInspector(tile) {
+                const b = tile.building;
+                const def = BUILDINGS[b.type];
+                const panel = document.getElementById('inspector-panel');
+                panel.classList.remove('hidden');
+
+                const catNames = { infra: 'Infrastructure', res: 'Residential', ind: 'Industry', com: 'Commerce & Tech' };
+                document.getElementById('insp-category').textContent = catNames[def.category] || 'Structure';
+                document.getElementById('insp-name').textContent = def.name;
+                document.getElementById('insp-level').textContent = `Level ${b.level}`;
+                document.getElementById('insp-desc').textContent = def.desc;
+
+                const eff = b.efficiency !== undefined ? b.efficiency : 100;
+                const statusEl = document.getElementById('insp-status');
+                statusEl.innerHTML = eff >= 75
+                    ? `<span class="text-emerald-400"><i class="fa-solid fa-circle-check"></i> ${eff}% Efficiency</span>`
+                    : `<span class="text-amber-400"><i class="fa-solid fa-triangle-exclamation"></i> ${eff}% (Low Power/Workers/Supply)</span>`;
+
+                const lvlMult = 1 + (b.level - 1) * 0.35;
+                let statsHtml = `<div class="flex justify-between"><span>Maintenance Upkeep:</span><span class="text-rose-400">-$${Math.round(def.upkeep * (1 + (b.level - 1) * 0.25))}/s</span></div>`;
+                if (def.powerGen) statsHtml += `<div class="flex justify-between"><span>Power Output:</span><span class="text-cyan-400">+${Math.round(def.powerGen * lvlMult)} MW</span></div>`;
+                if (def.popCap) statsHtml += `<div class="flex justify-between"><span>Housing Capacity:</span><span class="text-sky-300">${Math.round(def.popCap * lvlMult)} Citizens</span></div>`;
+                if (def.rawGen) statsHtml += `<div class="flex justify-between"><span>Raw Production:</span><span class="text-lime-400">+${(def.rawGen * lvlMult).toFixed(1)}/s</span></div>`;
+                if (def.goodsGen) statsHtml += `<div class="flex justify-between"><span>Goods Output:</span><span class="text-purple-400">+${(def.goodsGen * lvlMult).toFixed(1)}/s</span></div>`;
+                if (def.tradeIncome) statsHtml += `<div class="flex justify-between"><span>Retail Revenue:</span><span class="text-amber-300">+$${Math.round(def.tradeIncome * lvlMult)}/s</span></div>`;
+                if (def.scienceGen) statsHtml += `<div class="flex justify-between"><span>Research Output:</span><span class="text-indigo-400">+${(def.scienceGen * lvlMult).toFixed(1)} Sci/s</span></div>`;
+
+                document.getElementById('insp-stats').innerHTML = statsHtml;
+                const upgCost = Math.round(def.cost * Math.pow(1.65, b.level));
+                document.getElementById('insp-upgrade-cost').textContent = `$${upgCost.toLocaleString()}`;
+            },
+
+            refreshHUD() {
+                document.getElementById('res-money').textContent = `$${Math.floor(State.money).toLocaleString()}`;
+                const incEl = document.getElementById('res-income');
+                const sign = State.netIncome >= 0 ? '+' : '';
+                incEl.textContent = `${sign}$${State.netIncome.toFixed(1)}/s`;
+                incEl.className = `text-[10px] font-medium leading-tight ${State.netIncome >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+                document.getElementById('res-pop').textContent = `${State.pop} (${State.workersUsed} req)`;
+                document.getElementById('res-raw').textContent = `${Math.floor(State.raw)}/${State.storageCap}`;
+                document.getElementById('res-goods').textContent = `${Math.floor(State.goods)}/${State.storageCap}`;
+
+                const pwrEl = document.getElementById('res-power');
+                pwrEl.textContent = `${State.powerUsed}/${State.powerGen}`;
+                pwrEl.className = `font-display font-bold text-sm sm:text-base leading-none ${State.powerUsed <= State.powerGen ? 'text-cyan-200' : 'text-rose-400'}`;
+
+                document.getElementById('res-science').textContent = Math.floor(State.science);
+
+                const hrs = Math.floor(State.timeOfDay).toString().padStart(2, '0');
+                const mins = Math.floor((State.timeOfDay % 1) * 60).toString().padStart(2, '0');
+                document.getElementById('time-display').textContent = `Day ${State.day} • ${hrs}:${mins}`;
+
+                let era = 'Founding Settlement';
+                if (State.pop >= 250) era = 'Evergrow Metropolis';
+                else if (State.pop >= 100) era = 'Industrial Hub';
+                else if (State.pop >= 30) era = 'Growing Town';
+                document.getElementById('era-label').textContent = era;
+
+                if (State.contractIndex < CONTRACTS.length) {
+                    const c = CONTRACTS[State.contractIndex];
+                    document.getElementById('contract-desc').textContent = c.desc;
+                    document.getElementById('contract-progress').textContent = `${c.check(State)} / ${c.target}`;
+                    document.getElementById('contract-reward').textContent = `+$${c.rewardMoney} • +${c.rewardScience} Sci`;
+                } else {
+                    document.getElementById('contract-desc').textContent = 'Endless Sandbox Mode: Expand without limits!';
+                    document.getElementById('contract-progress').textContent = '∞';
+                    document.getElementById('contract-reward').textContent = 'Master Builder';
+                }
+
+                const canResearch = TECH_TREE.some(t => !t.unlocked && State.science >= t.cost);
+                document.getElementById('research-badge').classList.toggle('hidden', !canResearch);
+            },
+
+            updateWeatherBadge() {
+                const iconEl = document.getElementById('weather-icon');
+                const lblEl = document.getElementById('weather-label');
+                if (State.weather === 'rain') {
+                    iconEl.innerHTML = '<i class="fa-solid fa-cloud-rain text-sky-400"></i>';
+                    lblEl.textContent = 'Rain';
+                } else if (State.weather === 'golden') {
+                    iconEl.innerHTML = '<i class="fa-solid fa-sun text-orange-400"></i>';
+                    lblEl.textContent = 'Golden Hour';
+                } else {
+                    iconEl.innerHTML = '<i class="fa-solid fa-sun text-amber-300"></i>';
+                    lblEl.textContent = 'Clear';
+                }
+            },
+
+            toggleModal(id) {
+                const el = document.getElementById(id);
+                const opening = el.classList.contains('hidden');
+                el.classList.toggle('hidden');
+
+                if (opening) {
+                    if (id === 'research-modal') this.renderResearchModal();
+                    if (id === 'territory-modal') this.renderTerritoryModal();
+                    if (id === 'stats-modal') this.renderLedgerModal();
+                }
+            },
+
+            renderResearchModal() {
+                const list = document.getElementById('research-list');
+                list.innerHTML = '';
+                TECH_TREE.forEach(t => {
+                    const canAfford = State.science >= t.cost;
+                    const card = document.createElement('div');
+                    card.className = `rounded-2xl p-4 border ${t.unlocked ? 'bg-indigo-950/40 border-indigo-500/40' : 'bg-slate-900/80 border-slate-800'} flex flex-col justify-between gap-3`;
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex justify-between items-start gap-2">
+                                <h4 class="font-bold text-sm text-white">${t.name}</h4>
+                                <span class="text-xs font-bold px-2 py-0.5 rounded ${t.unlocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-indigo-500/20 text-indigo-300'}">
+                                    ${t.unlocked ? 'Unlocked' : t.cost + ' Sci'}
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${t.desc}</p>
+                        </div>
+                        ${t.unlocked
+                            ? `<div class="text-xs text-emerald-400 font-semibold"><i class="fa-solid fa-check mr-1"></i>Active Technology</div>`
+                            : `<button onclick="Game.unlockTech('${t.id}')" class="w-full py-2 rounded-xl text-xs font-bold ${canAfford ? 'bg-indigo-600 hover:bg-indigo-500 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+                                Research (${t.cost} Science)
+                               </button>`
+                        }
+                    `;
+                    list.appendChild(card);
+                });
+            },
+
+            renderTerritoryModal() {
+                const size = State.gridRadius * 2;
+                document.getElementById('territory-size-text').textContent = `${size} × ${size} Sectors (${size * size} Tiles)`;
+                const cost = 3000 * Math.pow(2, State.expansions);
+                document.getElementById('btn-expand-land').textContent = `Expand ($${cost.toLocaleString()})`;
+            },
+
+            renderLedgerModal() {
+                const l = State.lastLedger || { taxIncome: 0, tradeIncome: 0, upkeepTotal: 0, rawDelta: 0, goodsDelta: 0, scienceDelta: 0 };
+                document.getElementById('ledger-breakdown').innerHTML = `
+                    <div class="flex justify-between"><span class="text-slate-400">Residential Taxes:</span><span class="text-emerald-400 font-semibold">+$${l.taxIncome.toFixed(1)}/s</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Commercial Trade:</span><span class="text-emerald-400 font-semibold">+$${l.tradeIncome.toFixed(1)}/s</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Infrastructure Upkeep:</span><span class="text-rose-400 font-semibold">-$${l.upkeepTotal.toFixed(1)}/s</span></div>
+                    <div class="border-t border-slate-800 my-1 pt-1 flex justify-between font-bold text-sm"><span>Net Cashflow:</span><span class="${State.netIncome >= 0 ? 'text-amber-300' : 'text-rose-400'}">$${State.netIncome.toFixed(1)}/s</span></div>
+                    <div class="flex justify-between pt-1"><span class="text-slate-400">Net Raw Materials:</span><span class="text-lime-300">${l.rawDelta >= 0 ? '+' : ''}${l.rawDelta.toFixed(1)}/s</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Net Manufactured Goods:</span><span class="text-purple-300">${l.goodsDelta >= 0 ? '+' : ''}${l.goodsDelta.toFixed(1)}/s</span></div>
+                `;
+            },
+
+            toast(msg, color = 'sky') {
+                const container = document.getElementById('toast-container');
+                const div = document.createElement('div');
+                div.className = `toast-msg glass-panel px-4 py-2 rounded-full text-xs font-semibold text-${color}-300 border border-${color}-500/40 shadow-xl`;
+                div.textContent = msg;
+                container.appendChild(div);
+                setTimeout(() => div.remove(), 3500);
+            }
+        };
+
+        // --- PERSISTENT AUTOSAVE (SHARES PROGRESS SEAMLESSLY OR SAVES INDEPENDENTLY) ---
+        const SaveSystem = {
+            KEY: 'project_evergrow_save_v1',
+
+            save(manual = false) {
+                try {
+                    const payload = {
+                        timestamp: Date.now(),
+                        money: State.money,
+                        raw: State.raw,
+                        goods: State.goods,
+                        science: State.science,
+                        pop: State.pop,
+                        gridRadius: State.gridRadius,
+                        expansions: State.expansions,
+                        day: State.day,
+                        timeOfDay: State.timeOfDay,
+                        contractIndex: State.contractIndex,
+                        techs: TECH_TREE.filter(t => t.unlocked).map(t => t.id),
+                        tiles: State.tiles
+                    };
+                    localStorage.setItem(this.KEY, JSON.stringify(payload));
+                    if (manual) UI.toast('World saved locally!', 'sky');
+                } catch (e) {
+                    console.warn('Save failed:', e);
+                }
+            },
+
+            load() {
+                try {
+                    const raw = localStorage.getItem(this.KEY);
+                    if (!raw) return false;
+                    const data = JSON.parse(raw);
+
+                    State.money = data.money ?? 2200;
+                    State.raw = data.raw ?? 25;
+                    State.goods = data.goods ?? 5;
+                    State.science = data.science ?? 10;
+                    State.pop = data.pop ?? 0;
+                    State.gridRadius = data.gridRadius ?? 6;
+                    State.expansions = data.expansions ?? 0;
+                    State.day = data.day ?? 1;
+                    State.timeOfDay = data.timeOfDay ?? 8.0;
+                    State.contractIndex = data.contractIndex ?? 0;
+                    State.tiles = data.tiles || {};
+
+                    if (Array.isArray(data.techs)) {
+                        data.techs.forEach(id => {
+                            const t = TECH_TREE.find(x => x.id === id);
+                            if (t) t.unlocked = true;
+                        });
+                    }
+
+                    if (data.timestamp) {
+                        const elapsedSec = Math.min(28800, Math.floor((Date.now() - data.timestamp) / 1000));
+                        if (elapsedSec > 45) {
+                            tickEconomy();
+                            const offlineEff = 0.45;
+                            const earnedMoney = Math.max(0, Math.round(State.netIncome * elapsedSec * offlineEff));
+                            const earnedGoods = Math.round(elapsedSec * 0.15 * Object.keys(State.tiles).length * 0.05);
+
+                            State.money += earnedMoney;
+                            State.goods = Math.min(State.storageCap, State.goods + earnedGoods);
+
+                            const mins = Math.floor(elapsedSec / 60);
+                            document.getElementById('offline-duration').textContent = `Simulated ${mins} minute(s) of autonomous city growth while you were away.`;
+                            document.getElementById('offline-money').textContent = `+$${earnedMoney.toLocaleString()}`;
+                            document.getElementById('offline-goods').textContent = `+${earnedGoods} Goods`;
+                            UI.toggleModal('offline-modal');
+                        }
+                    }
+                    return true;
+                } catch (e) {
+                    console.warn('Load failed:', e);
+                    return false;
+                }
+            },
+
+            resetWorld() {
+                localStorage.removeItem(this.KEY);
+                location.reload();
+            }
+        };
+
+        // --- MAIN GAME LOOP ---
+        let lastFrameTime = performance.now();
+        let econAccumulator = 0;
+        let autosaveAccumulator = 0;
+
+        function animate(now) {
+            requestAnimationFrame(animate);
+
+            const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+            lastFrameTime = now;
+
+            CameraRig.step(dt);
+            updateEnvironment(dt);
+            updateLivingWorld(dt);
+
+            econAccumulator += dt;
+            if (econAccumulator >= 1.0) {
+                econAccumulator -= 1.0;
+                tickEconomy();
+            }
+
+            autosaveAccumulator += dt;
+            if (autosaveAccumulator >= 15.0) {
+                autosaveAccumulator = 0;
+                SaveSystem.save(false);
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function () {
+            initThree();
+            setupControls();
+
+            const loaded = SaveSystem.load();
+            if (!loaded) {
+                generateTerrainTile(0, 0);
+                generateTerrainTile(1, 0);
+                State.tiles['0,0'].hasTree = false;
+                State.tiles['1,0'].hasTree = false;
+            }
+
+            rebuildWorldMeshes();
+            CameraRig.step(1);
+            UI.renderDock();
+            tickEconomy();
+            UI.refreshHUD();
+
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
