@@ -13,8 +13,10 @@
     <meta name="application-name" content="Evergrow HD">
     <meta name="description" content="Endless, evolving 3D isometric world-building and management tycoon.">
 
-    <!-- Inline Data-URI Web App Manifest for Android WebAPK Installation -->
-    <link rel="manifest" id="pwa-manifest" href='data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Project%20Evergrow%20HD%22%2C%22short_name%22%3A%22Evergrow%20HD%22%2C%22description%22%3A%22Endless%203D%20Isometric%20World-Building%20Tycoon%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22any%22%2C%22background_color%22%3A%22%230b1120%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%27110%27%20fill%3D%27%230f172a%27%2F%3E%3Cpolygon%20points%3D%27256%2C190%20430%2C290%20256%2C390%2082%2C290%27%20fill%3D%27%2334d399%27%2F%3E%3Cpolygon%20points%3D%2782%2C290%20256%2C390%20256%2C440%2082%2C340%27%20fill%3D%27%23059669%27%2F%3E%3Cpolygon%20points%3D%27430%2C290%20256%2C390%20256%2C440%20430%2C340%27%20fill%3D%27%23047857%27%2F%3E%3Crect%20x%3D%27210%27%20y%3D%27125%27%20width%3D%2792%27%20height%3D%27165%27%20rx%3D%2712%27%20fill%3D%27%23f8fafc%27%2F%3E%3Crect%20x%3D%27228%27%20y%3D%27150%27%20width%3D%2756%27%20height%3D%2722%27%20fill%3D%27%2338bdf8%27%2F%3E%3Crect%20x%3D%27228%27%20y%3D%27190%27%20width%3D%2756%27%20height%3D%2722%27%20fill%3D%27%2338bdf8%27%2F%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%20512x512%20any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D'>
+    <!-- Standard HTTPS Web App Manifest & App Icon for Android WebAPK Installation -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+    <link rel="apple-touch-icon" href="./icon-512.png">
 
     <!-- Tailwind CSS for responsive UI -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -427,21 +429,24 @@
 
     <!-- ANDROID INSTALL HELP MODAL (FALLBACK WHEN AUTOMATIC PROMPT IS SUPPRESSED) -->
     <div id="install-guide-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="glass-panel rounded-3xl w-full max-w-md p-6 border border-emerald-500/40 space-y-4">
+        <div class="glass-panel rounded-3xl w-full max-w-md p-6 border border-emerald-500/40 space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center gap-3">
                 <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl shrink-0">
                     <i class="fa-brands fa-android"></i>
                 </div>
                 <div>
                     <h2 class="font-display font-bold text-xl text-white">Install Evergrow HD on Android</h2>
-                    <p class="text-xs text-slate-400">Follow these 3 quick steps in Google Chrome:</p>
+                    <p class="text-xs text-slate-400">Android requires real HTTPS manifest & PNG icon files on GitHub:</p>
                 </div>
             </div>
-            <ol class="text-xs text-slate-200 space-y-2.5 bg-slate-900/90 p-4 rounded-2xl border border-slate-800 list-decimal list-inside">
-                <li>Make sure you opened the live <strong>github.io</strong> link in <strong>Google Chrome</strong> (not inside the GitHub app preview).</li>
-                <li>Tap the <strong>three dots (⋮)</strong> in the top-right corner of Chrome.</li>
-                <li>Tap <strong>Add to Home screen</strong> (or <strong>Install app</strong>) and confirm <strong>Install</strong>.</li>
+            <ol class="text-xs text-slate-200 space-y-2 bg-slate-900/90 p-4 rounded-2xl border border-slate-800 list-decimal list-inside">
+                <li>Tap <strong>Download 3 PWA Files</strong> below to save <code class="text-emerald-300">manifest.json</code>, <code class="text-emerald-300">sw.js</code>, and <code class="text-emerald-300">icon-512.png</code>.</li>
+                <li>Upload those 3 files alongside your updated <code class="text-cyan-300">index.html</code> in your <strong>Project_Everglow</strong> GitHub repo.</li>
+                <li>Reload your live site in Chrome, tap <strong>⋮ &rarr; Add to Home screen &rarr; Install</strong>!</li>
             </ol>
+            <button onclick="PWAInstaller.downloadPWABundle()" class="w-full bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-emerald-300 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2">
+                <i class="fa-solid fa-download"></i> Download 3 PWA Files (manifest.json, sw.js, icon-512.png)
+            </button>
             <button onclick="UI.toggleModal('install-guide-modal')" class="w-full bg-gradient-to-r from-emerald-500 to-cyan-600 text-slate-950 font-bold py-3 rounded-xl text-sm shadow-lg">
                 Got It
             </button>
@@ -476,25 +481,18 @@
         /**
          * ============================================================================
          * ANDROID PWA INSTALLER CONTROLLER
-         * Uses static Data-URI manifest in <head> so Android Chrome's WebAPK builder
-         * can mint a standalone Android app, and provides a reliable fallback guide
-         * if opened inside an in-app browser or if Chrome suppresses auto-prompts.
+         * Registers standard HTTPS Service Worker (./sw.js) and generates real
+         * manifest.json, sw.js, and 512x512 PNG app icon files for GitHub Pages
+         * so Google's Android WebAPK server can package a native Android app.
          * ============================================================================
          */
         const PWAInstaller = {
             deferredPrompt: null,
 
             init() {
-                // Inject dynamic start_url matching the exact hosted GitHub Pages URL
-                try {
-                    const manifestEl = document.getElementById('pwa-manifest');
-                    if (manifestEl) {
-                        const rawJson = decodeURIComponent(manifestEl.href.split(',')[1]);
-                        const obj = JSON.parse(rawJson);
-                        obj.start_url = window.location.href;
-                        manifestEl.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(obj));
-                    }
-                } catch (e) {}
+                if ('serviceWorker' in navigator) {
+                    navigator.serviceWorker.register('./sw.js').catch(() => {});
+                }
 
                 window.addEventListener('beforeinstallprompt', (e) => {
                     e.preventDefault();
@@ -530,6 +528,107 @@
                 } else {
                     UI.toggleModal('install-guide-modal');
                 }
+            },
+
+            downloadPWABundle() {
+                const triggerDownload = (blob, filename) => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 1500);
+                };
+
+                // 1. manifest.json
+                const manifest = {
+                    name: 'Project Evergrow HD',
+                    short_name: 'Evergrow HD',
+                    description: 'Endless 3D Isometric World-Building Tycoon',
+                    start_url: './',
+                    scope: './',
+                    display: 'standalone',
+                    orientation: 'any',
+                    background_color: '#0b1120',
+                    theme_color: '#0f172a',
+                    icons: [
+                        { src: './icon-512.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+                        { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+                triggerDownload(new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' }), 'manifest.json');
+
+                // 2. sw.js (Offline & Installability Service Worker)
+                const swCode = `const CACHE_NAME = 'evergrow-hd-v1';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-512.png'];
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(self.clients.claim());
+});
+self.addEventListener('fetch', (e) => {
+  e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request)));
+});`;
+                setTimeout(() => {
+                    triggerDownload(new Blob([swCode], { type: 'application/javascript' }), 'sw.js');
+                }, 300);
+
+                // 3. icon-512.png (Crisp 512x512 Isometric Island App Icon)
+                setTimeout(() => {
+                    const c = document.createElement('canvas');
+                    c.width = 512;
+                    c.height = 512;
+                    const ctx = c.getContext('2d');
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillRect(0, 0, 512, 512);
+
+                    // Isometric island diamond
+                    ctx.fillStyle = '#34d399';
+                    ctx.beginPath();
+                    ctx.moveTo(256, 200);
+                    ctx.lineTo(436, 300);
+                    ctx.lineTo(256, 400);
+                    ctx.lineTo(76, 300);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Left earth cliff
+                    ctx.fillStyle = '#059669';
+                    ctx.beginPath();
+                    ctx.moveTo(76, 300);
+                    ctx.lineTo(256, 400);
+                    ctx.lineTo(256, 450);
+                    ctx.lineTo(76, 350);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Right earth cliff
+                    ctx.fillStyle = '#047857';
+                    ctx.beginPath();
+                    ctx.moveTo(436, 300);
+                    ctx.lineTo(256, 400);
+                    ctx.lineTo(256, 450);
+                    ctx.lineTo(436, 350);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Tower
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.fillRect(206, 120, 100, 180);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillRect(226, 145, 60, 24);
+                    ctx.fillRect(226, 188, 60, 24);
+                    ctx.fillRect(226, 231, 60, 24);
+
+                    c.toBlob((blob) => {
+                        if (blob) triggerDownload(blob, 'icon-512.png');
+                    }, 'image/png');
+                }, 600);
+
+                UI.toast('Downloading manifest.json, sw.js & icon-512.png!', 'emerald');
             }
         };
 
